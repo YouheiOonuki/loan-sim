@@ -183,5 +183,5 @@ async function main() {
   }
 }
 
-module.exports = { SOURCES, TENORS, cpiYm, parseCpiCsv, withYoy, buildJgb, buildCpi, decode, planOf, stringify };
+module.exports = { SOURCES, TENORS, cpiYm, parseCpiCsv, buildJgb, buildCpi, decode, planOf, stringify };
 if (require.main === module) main().catch((e) => { console.error(e.message); process.exitCode = 1; });
