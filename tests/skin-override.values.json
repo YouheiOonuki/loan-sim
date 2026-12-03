@@ -1,0 +1,11 @@
+{
+  "files": [
+    "style.css"
+  ],
+  "alsoH1": [],
+  "alsoForbid": [
+    "border-radius:\\s*0[;\\s}]"
+  ],
+  "needEnd": true,
+  "before": "グラフ・返済表のタブのボタンを角丸 0 に上書きしていた（D637・Q-819）"
+}
