@@ -141,3 +141,33 @@ test('使われた数（used.js）: repo の最上位の used.js を読み、結
   const body = js.slice(js.indexOf('function showResult('), js.indexOf('function onPoint('));
   assert.match(body, /out\.appendChild\(wrap\);\n\s*window\.yzUsed\?\.\(\);\n\s*\}/);
 });
+
+test('開いた時の例の年（Q-2203）: 開いた年から決め、10 年以上前の 10 で割り切れる年。写しの年の内で、例の年でも yearView が値と差を出す', () => {
+  assert.equal(A.exampleYear(2026), 2010);
+  assert.equal(A.exampleYear(2029), 2010);
+  assert.equal(A.exampleYear(2030), 2020);
+  const y = A.exampleYear(new Date().getFullYear());
+  const v = A.yearView(JGB, CPI, '10年', y);
+  assert.ok(v && !v.rate.from && v.cpi, '例の年に値が在る');
+  assert.equal(v.rate.nowYm, lastYm);
+  assert.equal(v.rate.now, JGB.series[0].months.at(-1).value.toFixed(3));
+});
+
+test('開いた時の例（Q-2203）: 年の欄に入れる前は例の年で印と表を出し、1 度でも入れたら入れた年（空なら出さない）。例の年は字に持たない', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../kinri/index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(__dirname, '../kinri/app.js'), 'utf8');
+  assert.ok(!/placeholder="例：\d/.test(html), '置き字の年は開いた年から');
+  assert.match(js, /yi\.placeholder = '例：' \+ state\.example;/);
+  assert.match(js, /example: exampleYear\(new Date\(\)\.getFullYear\(\)\)/);
+  assert.match(js, /function markYear\(\) \{ return state\.touched \? state\.year : state\.example; \}/);
+  const onYear = js.slice(js.indexOf('function onYear('), js.indexOf('function table('));
+  assert.match(onYear, /state\.touched = true;/);
+});
+
+test('写しの「いま」（Q-2203）: 国債の金利と物価の最後の月は、確認日の月から 2 か月より前でない', () => {
+  const n = (ym) => Number(ym.slice(0, 4)) * 12 + Number(ym.slice(5, 7));
+  for (const d of [JGB, CPI]) {
+    const f = n(d.fetched.slice(0, 7));
+    for (const s of d.series) assert.ok(f - n(s.months.at(-1).ym) <= 2, d.source.name + ' ' + s.name + ' ' + s.months.at(-1).ym + ' / 確認日 ' + d.fetched);
+  }
+});

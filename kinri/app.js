@@ -102,7 +102,13 @@
   /** 図の上で選んだ月の値の字。その月の値が欠けていれば「—」（字は足さない。D694） */
   function pointText(value, digits) { return value === null ? '—' : num(value, digits) + '%'; }
 
-  var Model = { tenorLabel: tenorLabel, ymText: ymText, cpiYoy: cpiYoy, rateSeries: rateSeries, yearView: yearView, fromLine: fromLine, ticks: ticks, signed: signed, num: num, creditNote: creditNote, linePath: linePath, pointText: pointText };
+  /**
+   * 開いた時の例の年（yorozu-plans Q-2203）: 開いた年の 10 年以上前の、10 で割り切れる年（2026 → 2010、2030 → 2020）。
+   * 年の欄が空で、まだ 1 度も入れていない間だけ、この年で yearView を出す
+   */
+  function exampleYear(openYear) { return Math.floor((openYear - 10) / 10) * 10; }
+
+  var Model = { exampleYear: exampleYear, tenorLabel: tenorLabel, ymText: ymText, cpiYoy: cpiYoy, rateSeries: rateSeries, yearView: yearView, fromLine: fromLine, ticks: ticks, signed: signed, num: num, creditNote: creditNote, linePath: linePath, pointText: pointText };
   if (typeof module !== 'undefined' && module.exports) { module.exports = Model; return; }
   root.KinriApp = Model;
 
@@ -112,7 +118,9 @@
   var doc = root.document;
   var SVGNS = 'http://www.w3.org/2000/svg';
   var $ = function (id) { return doc.getElementById(id); };
-  var state = { jgb: null, cpi: null, tenor: null, year: null };
+  var state = { jgb: null, cpi: null, tenor: null, year: null, touched: false, example: exampleYear(new Date().getFullYear()) };
+  /** 印を付ける年: 入れた年。年の欄に 1 度も入れていない間は例の年 */
+  function markYear() { return state.touched ? state.year : state.example; }
 
   function el(name, attrs, text) {
     var e = doc.createElementNS(SVGNS, name);
@@ -182,7 +190,8 @@
     if (!g) return;
     g.band.replaceChildren();
     g.marks.replaceChildren();
-    var v = state.year === null ? null : yearView(state.jgb, state.cpi, state.tenor, state.year);
+    var y = markYear();
+    var v = y === null ? null : yearView(state.jgb, state.cpi, state.tenor, y);
     if (v) {
       var a = Math.max(0, v.year * 12 - ymNum(g.from)), b = Math.min(g.n, (v.year + 1) * 12 - ymNum(g.from));
       if (b > a) g.band.appendChild(el('rect', { 'class': 'k-band', x: g.X(a - 0.5), y: g.pad.t, width: g.X(b - 0.5) - g.X(a - 0.5), height: g.H - g.pad.t - g.pad.b }));
@@ -200,6 +209,7 @@
     out.replaceChildren();
     if (!v) { out.hidden = true; return; }
     out.hidden = false;
+    if (!state.touched) out.appendChild(h('p', 'k-example', '例: ' + v.year + ' 年'));
     if (v.rate.from) out.appendChild(h('p', 'k-from', fromLine(v.rate)));
     var cols = [];
     if (!v.rate.from) cols.push({ head: v.rate.label + 'の国債の金利', c: v.rate, unit: '%', end: '末' });
@@ -281,6 +291,7 @@
   function onYear() {
     var t = $('year').value.trim();
     var y = /^\d{4}$/.test(t) ? Number(t) : null;
+    state.touched = true;
     state.year = y;
     drawMark();
   }
@@ -332,11 +343,11 @@
         row.appendChild(b);
       });
       var yi = $('year');
+      yi.placeholder = '例：' + state.example;
       yi.max = String(lastYear([cpiYoy(state.cpi)].concat(state.jgb.series.map(function (s) { return rateSeries(state.jgb, s.name); }))));
       credit();
       setTenor(state.jgb.series[0].name);
       table();
-      onYear();
       yi.addEventListener('input', onYear);
       var box = $('chart');
       box.addEventListener('pointermove', onPoint);
