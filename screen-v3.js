@@ -1,0 +1,79 @@
+/* v3 の皮の頁の動き（yorozu-plans DESIGN.md 4.2・SCREEN.md 1.1「v3 の頁」）。計算にはかかわらない。
+   正本は youheioonuki.github.io の tools/common/v3/screen-v3.js。各ツールの screen-v3.js はその写し（tools/sync-common.mjs で配る。手で直さない）
+   - ScreenV3.num(id, 字, 単位): 答えの数字を書く。字の数で大きさの段を決める（7 字まで・8〜9 字・10 字以上・数字でない）
+   - ScreenV3.sync(): つまみ（<input type="range" data-for="数字の箱の id">）を、数字の箱の今の値に合わせる。画面が箱に値を書いた後に呼ぶ
+   - つまみを動かすと、箱に値を入れて input を出す（detail は 'slide'。画面はこの時だけ、待たずに計算し直す）
+   - 頭の探す窓: 触った時に初めて、トップと同じ一覧（/search-index.json）と script（/top-find.js・/top.js）を読む。それまで何も読まない */
+(function (root) {
+  'use strict';
+  function lenOf(t) { return /^[−-]?[\d,.]+$/.test(t) ? (t.length <= 7 ? 's' : t.length <= 9 ? 'm' : 'l') : 't'; }
+  var api = { lenOf: lenOf };
+  root.ScreenV3 = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (typeof document === 'undefined') return;
+
+  api.num = function (id, text, unit) {
+    var e = document.getElementById(id), box = e.parentNode, u = box.querySelector('small');
+    if (e.textContent !== text) e.textContent = text;
+    box.setAttribute('data-len', lenOf(text));
+    u.textContent = lenOf(text) === 't' ? '' : unit;
+  };
+
+  var sliders = Array.prototype.slice.call(document.querySelectorAll('input[type="range"][data-for]'));
+  function boxOf(s) { return document.getElementById(s.getAttribute('data-for')); }
+  api.sync = function () { sliders.forEach(function (s) { if (s !== document.activeElement || s.value !== boxOf(s).value) s.value = boxOf(s).value || s.min; }); };
+  sliders.forEach(function (s) {
+    s.addEventListener('input', function (e) {
+      e.stopPropagation();
+      var b = boxOf(s);
+      b.value = s.value;
+      b.dispatchEvent(new CustomEvent('input', { bubbles: true, detail: 'slide' }));
+    });
+  });
+  document.addEventListener('input', function (e) { if (e.target.type === 'number') api.sync(); });
+  // 数字の箱は、触ったら全部を選ぶ（例の値の上に、そのまま自分の値を打てる）
+  Array.prototype.forEach.call(document.querySelectorAll('.v3-v input[type="number"]'), function (b) {
+    b.addEventListener('focus', function () { b.select(); });
+  });
+
+  // 内訳の行: 広い幅では開いて出す（SCREEN 1.1。800px 以下は畳む）
+  var wide = root.matchMedia('(min-width: 801px)');
+  function rows() { Array.prototype.forEach.call(document.querySelectorAll('.v3-rows'), function (d) { d.open = wide.matches; }); }
+  rows();
+  wide.addEventListener('change', rows);
+
+  // 上端に貼り付く数字: キーボードで見える範囲が下へずれる端末（iOS）では、その分だけ下げる
+  var vv = root.visualViewport;
+  if (vv) {
+    var place = function () { document.documentElement.style.setProperty('--v3-top', (vv.scale > 1 ? 0 : Math.max(0, vv.offsetTop)) + 'px'); };
+    vv.addEventListener('resize', place);
+    vv.addEventListener('scroll', place);
+  }
+
+  // 頭の探す窓
+  var box = document.querySelector('.yt-search[data-lazy]');
+  if (!box) return;
+  var input = box.querySelector('input'), go = box.querySelector('.yt-go'), state = 0, want = false;
+  function script(src) {
+    return new Promise(function (ok, ng) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ng; document.body.appendChild(s); });
+  }
+  function load() {
+    if (state) return;
+    state = 1;
+    fetch('/search-index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+      var j = document.createElement('script');
+      j.type = 'application/json'; j.id = 'yt-index'; j.textContent = t;
+      document.body.appendChild(j);
+      return script('/top-find.js');
+    }).then(function () { return script('/top.js'); }).then(function () {
+      state = 2;
+      if (input.value) input.dispatchEvent(new Event('input', { bubbles: true }));
+      if (want) go.click();
+    }).catch(function () { state = 0; if (want) location.href = '/'; });
+  }
+  box.addEventListener('focusin', load);
+  box.addEventListener('pointerenter', load);
+  // 読み終わる前に押したら、読み終わった時に 1 回だけ探す
+  go.addEventListener('click', function () { if (state !== 2) { want = true; load(); } });
+  input.addEventListener('keydown', function (e) { if (e.key === 'Enter' && state !== 2) { e.preventDefault(); want = true; load(); } });
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -10,6 +10,7 @@
   var Geom = window.ChartGeom;
   var Refi = window.Refi;
   var Kojo = window.Kojo;
+  var V3 = window.ScreenV3;
   var MAN = 10000;
 
   // --- ブラウザへの保存（README「ツールを追加するとき」12） ---
@@ -47,7 +48,7 @@
   }
   function defaults() {
     return {
-      mode: 'purchase', price: 3300, down: 500, costs: 200, costsUnit: 'man', loan: 3000,
+      mode: 'direct', price: 3300, down: 500, costs: 200, costsUnit: 'man', loan: 3000,
       years: 35, method: 'annuity', start: nextMonth(),
       rate0: 1.0, rates: [], rule5: true, rule125: true,
       prepays: [], fee: 0,
@@ -85,6 +86,8 @@
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
   function yen(v) { return Math.round(v).toLocaleString('ja-JP') + ' 円'; }
   function man(v) { return (Math.round(v / 1000) / 10).toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' 万円'; }
+  // 面の中の万円（3,000万円・556.8万円）
+  function manShort(v) { return (Math.round(v / 1000) / 10).toLocaleString('ja-JP') + '万円'; }
   function blank(v) { return String(v).trim() === ''; }
   var monthIndex = Geom.monthIndex;
   function startYM() {
@@ -140,25 +143,30 @@
     $('start').value = state.start;
     $('rule5').checked = !!state.rule5;
     $('rule125').checked = !!state.rule125;
-    document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === state.mode; });
+    setMode();
     Object.keys(REFI).forEach(function (id) { $(id).value = state.refi[REFI[id]]; });
     fillKojo();
     renderRateRows();
     renderPreRows();
     syncVisibility();
   }
-  function syncVisibility() {
+  function setMode() {
+    document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === state.mode; });
     $('purchase-fields').hidden = state.mode !== 'purchase';
-    $('direct-fields').hidden = state.mode !== 'direct';
+  }
+  function syncVisibility() {
     var dis = state.method === 'principal';
     $('rule5').disabled = dis;
     $('rule125').disabled = dis;
     $('rules').classList.toggle('is-disabled', dis);
-    $('opt-costs').hidden = state.mode !== 'purchase';
   }
 
   simple.forEach(function (k) {
-    $(k).addEventListener('input', function (e) { state[k] = e.target.value; schedule(); });
+    $(k).addEventListener('input', function (e) {
+      state[k] = e.target.value;
+      if (k === 'loan' && state.mode !== 'direct') { state.mode = 'direct'; setMode(); }   // 借入額を触ったら、物件価格からではなく直接の額で計算する
+      if (e.detail === 'slide') { clearTimeout(timer); fromShare = false; update(); } else schedule();   // つまみは待たずに計算し直す（screen-v3.js）
+    });
   });
   // --- 住宅ローン控除の欄。選べる入居の年と区分は constants.js の表に在る物だけ ---
   (function () {
@@ -335,6 +343,8 @@
     updateSummaries();
     var P = principalOf(state);
     $('loan-derived').textContent = man(P);
+    if (state.mode === 'purchase') $('loan').value = Math.round(P / MAN * 10) / 10;
+    V3.sync();
 
     // 行の横に実際の年月を出す
     document.querySelectorAll('.at').forEach(function (el) {
@@ -350,22 +360,32 @@
     var errs = withPre.errors.length ? withPre.errors : none.errors;
     $('errors').hidden = !errs.length;
     $('errors').innerHTML = errs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
-    $('summary').classList.toggle('is-stale', errs.length > 0);
+    ['next', 'cond'].forEach(function (id) { $(id).hidden = errs.length > 0; });
+    ['bar', 'rows'].forEach(function (id) { $(id).style.visibility = errs.length ? 'hidden' : ''; });
     $('to-nenmatsu').hidden = errs.length > 0;
     renderRefi();
-    if (errs.length) { setBar(''); hideRateLine(); return; }
+    if (errs.length) { V3.num('k-monthly', '—', '円'); setBar(''); hideRateLine(); return; }
 
     $('warnings').hidden = !withPre.warnings.length;
     $('warnings').innerHTML = withPre.warnings.map(function (w) { return '<p>' + esc(w.text) + (w.type === 'unpaid' ? ' <a href="./guide.html#unpaid">未払利息とは</a>' : '') + '</p>'; }).join('');
 
     var first = withPre.payments[0].payment;
     var varying = state.method === 'principal';
-    $('k-monthly').textContent = (varying ? '初回 ' : '') + yen(first);
-    $('k-total').textContent = man(withPre.totalPaid);
-    $('k-interest').textContent = man(withPre.totalInterest);
-    $('k-end').textContent = ymLabel(withPre.months) + '（' + termLabel(withPre.months) + '）';
-    // 固定バーの文言は「毎月の返済額」とその数字
-    setBar('毎月の返済額 ' + $('k-monthly').textContent);
+    var up = Calc.simulate(Object.assign(toInput(state, true), { rates: ratesOf(state).map(function (r) { return { from: r.from, rate: r.rate + 1 }; }) }));
+    var yen1 = function (v) { return Math.round(v).toLocaleString('ja-JP'); };
+    $('cond').textContent = manShort(P) + 'を' + num(state.years) + '年、' + num(state.rate0) + '%\u2060で、' + (varying ? '初回' : '毎月');
+    V3.num('k-monthly', yen1(first), '円');
+    // 金利をどの時期も 1% 上げて、同じ計算をした時との差
+    $('next').hidden = up.errors.length > 0;
+    if (!up.errors.length) $('next').innerHTML = '<span>金利が1%上がると、</span><span>' + (varying ? '初回は' : '毎月') + ' <b>' + yen1(Math.round(up.payments[0].payment) - Math.round(first)) + '円</b> 増える。</span>';
+    $('k-loan').textContent = manShort(P);
+    $('k-interest').textContent = manShort(withPre.totalInterest);
+    $('bar').children[0].style.flex = P + ' 1 0';
+    $('bar').children[1].style.flex = withPre.totalInterest + ' 1 0';
+    $('k-total').textContent = manShort(withPre.totalPaid);
+    $('k-ratio').textContent = (withPre.totalInterest / withPre.totalPaid * 100).toFixed(1) + '%';
+    $('k-end').textContent = ymLabel(withPre.months) + '（' + termLabel(withPre.months).replace(/ /g, '') + '）';
+    setBar((varying ? '初回 ' : '毎月 ') + yen1(first) + '円');
 
     var ch = $('payment-changes');
     ch.textContent = '';
@@ -382,6 +402,8 @@
     }
     items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ch.appendChild(li); });
 
+    $('changes-box').hidden = !items.length;
+
     renderEffect(none, withPre, hasPre);
     renderChart(withPre, hasPre ? none : null);
     renderRateLine();
@@ -393,7 +415,7 @@
   // --- 「くわしく入れる」の summary（SCREEN.md 1.1 の 4）に今の状態を出す ---
   var setText = window.ScreenParts.setText, optText = window.ScreenParts.optText;
   function updateSummaries() {
-    setText('sum-costs', num(state.costs).toLocaleString('ja-JP') + ' ' + optText($('costs-unit')));
+    setText('sum-loan', state.mode === 'purchase' ? '物件価格から' : '直接入れる');
     var s = startYM();
     setText('sum-method', optText($('method')) + '・' + s.y + '年' + s.m + '月');
     setText('sum-rate', state.rates.length ? state.rates.length + ' 回変わる' : '変わらない');
@@ -878,4 +900,5 @@
   fillForm();
   renderScenarios();
   update();
+  document.documentElement.classList.remove('js-loading');
 })();
