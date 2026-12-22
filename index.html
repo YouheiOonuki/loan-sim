@@ -167,6 +167,11 @@
           <label for="kojo-year">住宅ローン控除: 入居の年</label>
           <select id="kojo-year"><option value="">受けていない</option></select>
         </div>
+        <div class="field" id="kojo-start-field" hidden>
+          <label for="kojo-start">返済開始の年月</label>
+          <input type="month" id="kojo-start" aria-describedby="kojo-gap">
+          <p class="kojo-gap" id="kojo-gap" hidden></p>
+        </div>
         <div class="field" id="kojo-kind-field" hidden>
           <label for="kojo-kind">住宅の種類（控除の年数・借入の上限）</label>
           <select id="kojo-kind"></select>

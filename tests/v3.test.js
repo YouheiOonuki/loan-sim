@@ -105,3 +105,31 @@ test('例の印: 共有の URL から開いた値は例ではなく、共有に�
   assert.equal((main.match(/ex = \{\}; fromShare = false;/g) || []).length, 2, '保存した条件・ファイルから読んだ値');
   assert.match(main, /all \? '例:\\u00a0' : exs\.some\(Boolean\) \? '一部は例:\\u00a0' : ''/);
 });
+
+// 控除の入居の年と、返済開始の年月（Q-2422）
+test('返済開始の年月は、入居の年のすぐ次にも在り、2 つの欄は同じ値で動く。形の合わない字では計算しない', () => {
+  assert.match(html, /<select id="kojo-year">[\s\S]{0,120}?<div class="field" id="kojo-start-field" hidden>\s*<label for="kojo-start">返済開始の年月<\/label>\s*<input type="month" id="kojo-start" aria-describedby="kojo-gap">\s*<p class="kojo-gap" id="kojo-gap" hidden><\/p>/);
+  const els = {}, state = { start: '2027-01' };
+  let runs = 0;
+  for (const id of ['start', 'kojo-start']) els[id] = { value: '', addEventListener: (_, f) => { els[id].on = f; } };
+  const i = main.indexOf("  ['start', 'kojo-start'].forEach(function (id) {\n    $(id).addEventListener");
+  assert.ok(i > 0);
+  vm.runInNewContext(`${fn('fillStart')}\n${main.slice(i, main.indexOf('\n  });\n', i) + 6)}\nfillStart();`, { $: (id) => els[id], state, schedule: () => { runs++; } });
+  assert.deepEqual([els.start.value, els['kojo-start'].value], ['2027-01', '2027-01']);
+  const put = (id, v) => { els[id].value = v; els[id].on({ target: els[id] }); };
+  put('kojo-start', '2024-04');
+  assert.deepEqual([state.start, els.start.value, runs], ['2024-04', '2024-04', 1]);
+  put('start', '2025-12');
+  assert.deepEqual([state.start, els['kojo-start'].value, runs], ['2025-12', '2025-12', 2]);
+  for (const bad of ['', '20', '2025-13']) put('kojo-start', bad);
+  assert.deepEqual([state.start, els.start.value, runs], ['2025-12', '2025-12', 2]);
+});
+test('入居の年と返済開始の年が違う時だけ、控除がどの残高から出るかを出す', () => {
+  const gap = vm.runInNewContext(`var MAN = 10000;\n${main.match(/  function manShort.*\n/)[0]}${fn('termLabel')}\n${fn('gapText')}\ngapText`, {});
+  const at = (year, y, m, p = 26000000, n = 360) => gap(year, { y, m }, p, n);
+  assert.equal(at(2024, 2027, 1), '入居の年（2024年）と違います。控除は、2027年1月から2,600万円を30年で返す時の残高で計算します。');
+  assert.equal(at(2027, 2026, 12), '入居の年（2027年）と違います。控除は、2026年12月から2,600万円を30年で返す時の残高で計算します。');
+  assert.equal(at(2024, 2024, 12), '');
+  assert.equal(at(0, 2027, 1), '', '控除を受けていない');
+  assert.equal(at(2024, 2027, 1, 0), '入居の年（2024年）と違います。', '借入額が空の時は、額を書かない');
+});
