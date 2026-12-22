@@ -334,7 +334,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-tool :is(.field, .v3-f):has(input:placeholder-shown) { display: none !important; }
   .v3-tool :is(.field, .v3-f, tr, .chart, .rate-fig), .v3-idx li { break-inside: avoid; }
   .v3-opt.changes { break-inside: avoid; }
-  .v3-sec > h2 { break-after: avoid; }
+  .v3-sec > h2, .v3-rest summary { break-after: avoid; }
   .v3-end .link-row, .v3-top .yt-first { display: none; }
   .v3-top .yt-fold::details-content { content-visibility: visible; display: block; }
   .v3-top .yt-fold > summary::after, .v3-top .yt-more > summary { content: none; display: none; }
