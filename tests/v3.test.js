@@ -69,3 +69,39 @@ test('金利の図の左の余白は、残高の図と同じ。印刷の「返�
   assert.match(main, /RL\.frame\([^)]*rateHeld, chartScale\.L\)/);
   for (const id of ['opt-method', 'opt-rules']) assert.ok(html.includes(`class="v3-opt print-state" id="${id}"`), id);
 });
+
+// 例のままの値（D2024）。画面の関数を、そのまま取り出して動かす
+const ctx = () => vm.runInNewContext(`${['nextMonth', 'defaults', 'normalize', 'untouched', 'draftOf'].map(fn).join('\n')}\nvar EX = ${main.match(/var EX = (\[[^\]]+\]);/)[1]};\n({ defaults, normalize, untouched, draftOf })`, {});
+const plain = (o) => JSON.parse(JSON.stringify(o));
+test('例の保存: 触っていなければ何も保存しない。1 つ触ると、その値だけを保存し、次に開いた時も残りは例', () => {
+  const p = ctx(), ex = p.untouched(null), s = p.normalize(null);
+  assert.deepEqual(Object.keys(ex), ['loan', 'years', 'rate0', 'price', 'down', 'costs']);
+  assert.equal(p.draftOf(s, ex, null), null);
+  s.rate0 = '1'; delete ex.rate0;   // 例と同じ値を打っても、触った値
+  const saved = plain(p.draftOf(s, ex, null));
+  assert.deepEqual(saved, { rate0: '1' });
+  const again = p.normalize(saved);
+  assert.deepEqual([again.loan, again.years, again.rate0], [3000, 35, '1']);
+  assert.deepEqual(Object.keys(p.untouched(saved)), ['loan', 'years', 'price', 'down', 'costs']);
+  again.method = 'principal';
+  assert.deepEqual(plain(p.draftOf(again, p.untouched(saved), saved)), { rate0: '1', method: 'principal' });
+  again.loan = '';
+  const blank = plain(p.draftOf(again, {}, saved));
+  assert.equal(blank.loan, '', '消した欄は空のまま保存する');
+  assert.equal(p.untouched(blank).loan, undefined);
+});
+test('例の保存: 前の形（全部の欄が在る）の保存は、例と同じ値でも触った値として読み、1 つも消さない', () => {
+  const p = ctx();
+  const old = { mode: 'direct', price: 3300, down: 500, costs: 200, costsUnit: 'man', loan: 3000, years: 35, method: 'annuity', start: '2026-05', rate0: 1, rates: [{ y: 6, m: 1, rate: 2 }], rule5: true, rule125: false, prepays: [], fee: 0 };
+  assert.deepEqual(plain(p.untouched(old)), {});
+  const s = p.normalize(old), out = plain(p.draftOf(s, p.untouched(old), old));
+  for (const k of Object.keys(old)) assert.deepEqual(out[k], old[k], k);
+});
+test('例の印: 共有の URL から開いた値は例ではなく、共有には全部の欄を入れる。つまみ・図の印・欄のどれで動かしても印が消える', () => {
+  assert.match(main, /var ex = shared \? \{\} : untouched\(savedDraft\);/);
+  assert.match(main, /toShareHash\(state\)/);
+  assert.match(main, /state\[k\] = e\.target\.value;\n      touch\(k\);/);
+  assert.match(main, /state\.rate0 = k;\n    touch\('rate0'\);/);
+  assert.equal((main.match(/ex = \{\}; fromShare = false;/g) || []).length, 2, '保存した条件・ファイルから読んだ値');
+  assert.match(main, /all \? '例:\\u00a0' : ''/);
+});

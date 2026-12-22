@@ -2,6 +2,7 @@
    正本は youheioonuki.github.io の tools/common/v3/screen-v3.js。各ツールの screen-v3.js はその写し（tools/sync-common.mjs で配る。手で直さない）
    - ScreenV3.num(id, 字, 単位): 答えの数字を書く。字の数で大きさの段を決める（7 字まで・8〜9 字・10 字以上・数字でない）
    - ScreenV3.bar(id, [額, 額]): 帯の幅を本当の割合にする。2 つ目の字はいつも帯の下、1 つ目の字は入らない時だけ下へ出す（is-out）
+   - ScreenV3.example(id, 真偽): 人が触っていない例の値の欄に印を付ける・外す（単位の隣に「例」、数字はうすい字）
    - ScreenV3.sync(): つまみ（<input type="range" data-for="数字の箱の id">）を、数字の箱の今の値に合わせる。画面が箱に値を書いた後に呼ぶ
    - つまみを動かすと、箱に値を入れて input を出す（detail は 'slide'。画面はこの時だけ、待たずに計算し直す）
    - 頭の探す窓: 触った時に初めて、トップと同じ一覧（/search-index.json）と script（/top-find.js・/top.js）を読む。それまで何も読まない */
@@ -32,6 +33,20 @@
   }
   api.bar = function (id, values) { bars[id] = values; place(id); };
   root.addEventListener('resize', function () { Object.keys(bars).forEach(place); });
+
+  api.example = function (id, on) {
+    var b = document.getElementById(id), v = b.closest('.v3-v'), host = v ? v.querySelector('i') : b.parentNode, m = document.getElementById(id + '-ex');
+    if (!!m === on) return;
+    var d = (b.getAttribute('aria-describedby') || '').split(' ').filter(function (x) { return x && x !== id + '-ex'; });
+    if (on) {
+      m = document.createElement('span');
+      m.id = id + '-ex'; m.className = 'v3-ex'; m.textContent = '例';
+      host.appendChild(m);
+      d.push(m.id);
+    } else host.removeChild(m);
+    if (d.length) b.setAttribute('aria-describedby', d.join(' ')); else b.removeAttribute('aria-describedby');
+    b.classList.toggle('is-ex', on);
+  };
 
   // 紙: 何も入れていない「くわしく」は、名と「なし」の 1 行だけにする
   function none() {

@@ -79,8 +79,30 @@
     return d;
   }
 
-  var state = normalize(fromShareHash(location.hash) || store.get('draft', null));
-  var fromShare = !!fromShareHash(location.hash);
+  // --- 例のままの値（yorozu-plans SCREEN.md 1.1、D2024） ---
+  // ex は人が触っていない例の欄。画面に印を出し、端末には保存しない（保存に無い欄は、次に開いた時も例）。保存に在る欄は人が触った値
+  var EX = ['loan', 'years', 'rate0', 'price', 'down', 'costs'];
+  function untouched(raw) {
+    var o = {};
+    EX.forEach(function (k) { if (!raw || raw[k] === undefined || raw[k] === null) o[k] = true; });
+    return o;
+  }
+  // 端末に保存する形: 例のままの欄と、保存に無くて初めの値のままの欄を除く。何も無ければ null
+  function draftOf(state, ex, saved) {
+    var d = normalize({}), now = normalize(state), o = {};
+    Object.keys(state).forEach(function (k) {
+      if (!ex[k] && (EX.indexOf(k) >= 0 || (saved && saved[k] !== undefined) || JSON.stringify(now[k]) !== JSON.stringify(d[k]))) o[k] = state[k];
+    });
+    return Object.keys(o).length ? o : null;
+  }
+
+  var shared = fromShareHash(location.hash), fromShare = !!shared;
+  var savedDraft = store.get('draft', null);
+  var state = normalize(shared || savedDraft);
+  var ex = shared ? {} : untouched(savedDraft);
+  function touch(k) { delete ex[k]; }
+  // 物件価格から出す時の借入額は、3 つの欄のどれかが例のままなら例
+  function exLoan() { return !!(state.mode === 'purchase' ? ex.price || ex.down || ex.costs : ex.loan); }
 
   function $(id) { return document.getElementById(id); }
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
@@ -164,6 +186,7 @@
   simple.forEach(function (k) {
     $(k).addEventListener('input', function (e) {
       state[k] = e.target.value;
+      touch(k);
       if (k === 'loan' && state.mode !== 'direct') { state.mode = 'direct'; setMode(); }   // 借入額を触ったら、物件価格からではなく直接の額で計算する
       if (e.detail === 'slide') { clearTimeout(timer); fromShare = false; update(); } else schedule();   // つまみは待たずに計算し直す（screen-v3.js）
     });
@@ -205,7 +228,7 @@
     });
     $(id).addEventListener('blur', function () { if (blank($(id).value)) schedule(); });
   });
-  $('costs-unit').addEventListener('change', function (e) { state.costsUnit = e.target.value; schedule(); });
+  $('costs-unit').addEventListener('change', function (e) { state.costsUnit = e.target.value; touch('costs'); schedule(); });
   $('method').addEventListener('change', function (e) { state.method = e.target.value; syncVisibility(); schedule(); });
   $('start').addEventListener('input', function (e) { if (e.target.value) { state.start = e.target.value; schedule(); } });
   $('rule5').addEventListener('change', function (e) { state.rule5 = e.target.checked; schedule(); });
@@ -214,7 +237,10 @@
     r.addEventListener('change', function () {
       if (!r.checked) return;
       // 切り替えたとき、今の借入額を引き継ぐ
-      if (r.value === 'direct' && state.mode === 'purchase') state.loan = Math.round(principalOf(state) / MAN * 10) / 10;
+      if (r.value === 'direct' && state.mode === 'purchase') {
+        state.loan = Math.round(principalOf(state) / MAN * 10) / 10;
+        if (!(ex.price && ex.down && ex.costs)) touch('loan');
+      }
       state.mode = r.value;
       fillForm();
       schedule();
@@ -339,7 +365,11 @@
 
   var last = null;   // 直近の結果（CSV 用）
   function update() {
-    if (!fromShare) store.set('draft', state);
+    if (!fromShare) {
+      var draft = draftOf(state, ex, savedDraft);
+      if (draft || savedDraft) { savedDraft = draft || {}; store.set('draft', savedDraft); }
+    }
+    EX.forEach(function (k) { V3.example(k, k === 'loan' ? exLoan() : !!ex[k]); });
     updateSummaries();
     var P = principalOf(state);
     $('loan-derived').textContent = man(P);
@@ -373,7 +403,10 @@
     var varying = state.method === 'principal';
     var up = Calc.simulate(Object.assign(toInput(state, true), { rates: ratesOf(state).map(function (r) { return { from: r.from, rate: r.rate + 1 }; }) }));
     var yen1 = function (v) { return Math.round(v).toLocaleString('ja-JP'); };
-    $('cond').textContent = manShort(P) + 'を' + num(state.years) + '年、' + num(state.rate0) + '%\u2060で、' + (varying ? '初回' : '毎月');
+    // 3 つとも例なら頭に 1 つ、一部だけなら例のままの値の頭に付ける
+    var exs = [exLoan(), !!ex.years, !!ex.rate0], all = exs.every(Boolean);
+    var tag = function (i) { return exs[i] && !all ? '例\u00a0' : ''; };
+    $('cond').textContent = (all ? '例:\u00a0' : '') + tag(0) + manShort(P) + 'を' + (tag(1) ? ' ' : '') + tag(1) + num(state.years) + '年、' + tag(2) + num(state.rate0) + '%\u2060で、' + (varying ? '初回' : '毎月');
     V3.num('k-monthly', yen1(first), '円');
     // 金利をどの時期も 1% 上げて、同じ計算をした時との差
     $('next').hidden = up.errors.length > 0;
@@ -696,6 +729,7 @@
     if (k === cur) return false;
     if (rateHeld) rateHeld = RL.growEnd(rateHeld, k, ri.max);   // 印が端に着いた時だけ、端を広げる
     state.rate0 = k;
+    touch('rate0');
     ri.value = String(k);
     fromShare = false;
     clearTimeout(timer);
@@ -809,7 +843,7 @@
       var lb = document.createElement('label'); lb.htmlFor = cb.id; lb.textContent = sc.name;
       var load = document.createElement('button'); load.type = 'button'; load.className = 'btn'; load.textContent = '読み込む';
       load.addEventListener('click', function () {
-        state = normalize(sc.state); fromShare = false; fillForm(); update();
+        state = normalize(sc.state); ex = {}; fromShare = false; fillForm(); update();
         $('scn-msg').textContent = '「' + sc.name + '」を読み込みました。';
       });
       var del = removeButton('「' + sc.name + '」を消す', function () {
@@ -876,7 +910,7 @@
         return { id: String(sc.id || Date.now().toString(36) + i).slice(0, 20), name: String(sc.name || ('条件 ' + (i + 1))).slice(0, 30), state: normalize(sc.state) };
       });
       compareIds = {};
-      state = normalize(r.data.draft); fromShare = false;
+      state = normalize(r.data.draft); ex = {}; fromShare = false;
       saveScenarios(); fillForm(); renderScenarios(); update();
       $('share-msg').textContent = 'ファイルから読み込みました（保存した条件 ' + scenarios.length + ' 件）。';
     }, function () { $('share-msg').textContent = 'ファイルを読み取れませんでした。'; });

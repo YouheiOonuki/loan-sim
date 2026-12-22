@@ -230,3 +230,6 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
 /* 1 行に 1 つのリンク（使い方への行・控除の出典・フッター）も押せる高さに（DESIGN の 44px。K192 段 3 の 4 の検収）。案内のカード p.card は共通の枠の 23 行が持つ（Q-541）。
    箱を名指しする。裸の :where(p, li) は、親が字を持つ文中のリンクにも当たる（yorozu-plans QUEUE Q-518） */
 :where(html:not([data-skin="base"])) :where(.link-row, #kojo-sources > li, #kojo-calc-sources > li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+/* 答えの面の条件の 1 行: 「例」が 2 つ付いても、金利の桁（1% と 1.05%）で行の数が替わらない（帯が動かない） */
+@media (max-width: 430px) { html .v3-out #cond { font-size: 16px; } }

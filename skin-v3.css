@@ -6,7 +6,7 @@
   color-scheme: light dark;
   --bg: #ffffff; --bg-2: #f1f3f5; --card: #ffffff; --text: #14181b; --muted: #4d565d;
   --border: #cfd5da; --input-border: #6b7782; --error: #ce0000; --ok: #197a4b;
-  --field: #14181b; --field-ink: #14181b; --on-accent: #ffffff; --ink: #14181b;
+  --field: #14181b; --field-ink: #14181b; --on-accent: #ffffff; --ink: #14181b; --ex: #6b7680;
   --font-ui: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, sans-serif;
   --lh-body: 1.65; --lh-tight: 1.35; --radius: 4px; --fs-s: 0.9375rem;
   --gut: clamp(20px, 4.4vw, 72px);
@@ -19,7 +19,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #15191d; --bg-2: #1f262c; --card: #15191d; --text: #e8ecef; --muted: #a8b3bc;
-    --border: #2f373e; --input-border: #7a8792; --error: #ff8a7a; --ok: #6fcf97; --field-ink: #e8ecef; --on-accent: #15191d;
+    --border: #2f373e; --input-border: #7a8792; --error: #ff8a7a; --ok: #6fcf97; --field-ink: #e8ecef; --on-accent: #15191d; --ex: #8b969f;
   }
   [data-field="shinkoku"] { --field-ink: #7fd1b9; }
   [data-field="kyufu"] { --field-ink: #e8b06a; }
@@ -75,7 +75,8 @@ html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); fo
 .v3-num[data-len="l"] { --k: 0.6; }
 .v3-num[data-len="t"] { --k: 0.5; letter-spacing: 0; }   /* 数字でない答え（対象外・過不足なし） */
 html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
-.v3-next span { display: inline-block; }
+.v3-next > span { display: inline-block; }
+.v3-next span span { white-space: pre-wrap; }
 .v3-next b { font-size: 1.25em; white-space: nowrap; }
 /* 帯の幅は本当の割合（ScreenV3.bar）。2 つ目の字はいつも帯の下（割合が変わっても帯が動かない）。1 つ目の字は、入らない時だけ is-out が付いて下へ出る */
 .v3-bar { display: flex; position: relative; margin-bottom: 40px; }
@@ -108,9 +109,13 @@ html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
 html .v3-f > label { font-size: 18px; margin: 0; word-break: keep-all; }
 .v3-f .v3-sub { display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--muted); }
 .v3-v { display: flex; align-items: baseline; gap: 8px; }
-.v3-v i { font-style: normal; min-width: 2.2em; }
+.v3-v i { font-style: normal; min-width: 3.4em; white-space: nowrap; }   /* 「万円 例」の幅。印が消えても箱が動かない */
+.v3-v.is-yen i { min-width: 2.3em; }
+/* 例のままの値（ScreenV3.example）: 単位の隣に「例」、数字は 1 段うすい字 */
+.v3-ex { font-size: 14px; color: var(--muted); margin-left: 4px; }
 html .v3-v input[type="number"] { width: 148px; height: 56px; font-size: 28px; font-weight: 700; text-align: right; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); appearance: textfield; }
 html .v3-v.is-yen input[type="number"] { width: 204px; }
+html .v3-tool input.is-ex { color: var(--ex); }
 .v3-v input::-webkit-inner-spin-button, .v3-v input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .v3-f > .v3-sub { grid-column: 1 / -1; margin-top: 8px; }   /* 箱のフォーカスの輪が字に触れない間 */
 .v3-f input[type="range"] { grid-column: 1 / -1; width: 100%; height: var(--tap); margin: 0; accent-color: var(--field-ink); cursor: pointer; }
@@ -251,7 +256,6 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-f:first-of-type { border-top: 0; }
   html .v3-v input[type="number"] { height: 48px; width: 124px; font-size: 24px; }
   html .v3-v.is-yen input[type="number"] { width: 170px; }
-  .v3-v.is-yen i { min-width: 0; }
   /* トップ */
   .v3-top h1 { padding-top: 14px; }
   .v3-now { grid-template-columns: 1fr; }
@@ -279,6 +283,10 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
 /* いちばん狭い幅: 条件の行が、金利の桁（1% と 1.05%）で 2 行にならない */
 @media (max-width: 359px) {
   html .v3-out .v3-live > p:first-child { font-size: 16px; }
+  .v3-f { column-gap: 8px; }
+  html .v3-f > label { font-size: 16px; }
+  .v3-v { gap: 6px; }
+  .v3-ex { margin-left: 2px; }
 }
 @media print {
   /* 紙に要らない物: ボタン（図の上の印は残す）・何も入れていない「くわしく」と、行の右の字で足りる「くわしく」（print-state）の中・空の欄 */
@@ -293,7 +301,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-top .yt-fold > summary::after, .v3-top .yt-more > summary { content: none; display: none; }
   .v3-opt > summary::after, .v3-opt[open] > summary::after { content: none; }
   .v3-head .yt-search, .v3-lang, .v3-f input[type="range"], .v3-pin, .v3-foot { display: none !important; }
-  :root { --bg: #ffffff; --bg-2: #f1f3f5; --card: #ffffff; --text: #14181b; --muted: #4d565d; --border: #cfd5da; --input-border: #6b7782; --field-ink: var(--field); }
+  :root { --bg: #ffffff; --bg-2: #f1f3f5; --card: #ffffff; --text: #14181b; --muted: #4d565d; --border: #cfd5da; --input-border: #6b7782; --field-ink: var(--field); --ex: #6b7680; }
   html body { font-size: 11pt; background: #ffffff; color: #14181b; }
   .v3-head { display: block; padding: 0 0 8pt; min-height: 0; }
   .v3-tool, .v3-tool .v3-first, .v3-tool > form { display: block; }
