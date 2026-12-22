@@ -135,6 +135,8 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
 .row input.short { width: 4.5rem; }
 .row input.mid { width: 6.5rem; }
 .when { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.field .when { white-space: nowrap; }
+.field .when input[type="number"] { width: 4.5rem; }
 .row .at { color: var(--muted); font-size: var(--fs-s); }
 .row .btn { margin-left: auto; min-width: var(--tap); padding: 0 var(--sp-2); }
 
@@ -167,6 +169,7 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
   .tbl.fit :where(th, td) { border-bottom: 0; }
   .tbl.fit td { white-space: normal; word-break: keep-all; }
   .tbl.fit th small { display: inline; }
+  .tbl.fit td[colspan] { grid-column: 1 / -1; }
 }
 .tbl td.diff { color: var(--accent); font-weight: 800; }
 
@@ -259,4 +262,4 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
 
 /* 1 行に 1 つのリンク（使い方への行・控除の出典・フッター）も押せる高さに（DESIGN の 44px。K192 段 3 の 4 の検収）。案内のカード p.card は共通の枠の 23 行が持つ（Q-541）。
    箱を名指しする。裸の :where(p, li) は、親が字を持つ文中のリンクにも当たる（yorozu-plans QUEUE Q-518） */
-:where(html:not([data-skin="base"])) :where(.link-row, #kojo-sources > li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
+:where(html:not([data-skin="base"])) :where(.link-row, #kojo-sources > li, #kojo-calc-sources > li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }

@@ -154,11 +154,12 @@ test('当初の金利が 0: 今までどおり 0% で結果を出す', () => {
 const mainSrc = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'main.js'), 'utf8');
 const num = (v) => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
 const monthIndex = (y, m2) => (y - 1) * 12 + m2;
+const blank = (v) => String(v).trim() === '';
 function mainRatesOf() {
   const m = /\n  function ratesOf\(s\) \{\n[\s\S]*?\n  \}\n/.exec(mainSrc);
   assert.ok(m, 'main.js の ratesOf');
   assert.ok(/\n      rates: ratesOf\(s\),\n/.test(mainSrc), 'toInput の rates は ratesOf');
-  return new Function('num', 'monthIndex', m[0] + '\nreturn ratesOf;')(num, monthIndex);
+  return new Function('num', 'monthIndex', 'blank', m[0] + '\nreturn ratesOf;')(num, monthIndex, blank);
 }
 const runMain = (s) => C.simulate(base({ rates: mainRatesOf()(Object.assign({ years: 35, rates: [] }, s)) }));
 
