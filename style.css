@@ -157,7 +157,17 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
 .tbl thead th { color: var(--muted); font-weight: 700; }
 .tbl tbody th { text-align: left; font-weight: 700; white-space: normal; min-width: 5.5em; }
 .tbl th small { font-weight: 400; color: var(--muted); display: block; }
-#effect .tbl th, #effect .tbl td { padding: var(--sp-1); }
+/* 項目名と 3 つの値の表（Q-2344）: 狭い幅では項目名を上の行に出し、3 つの値を横に送らずに並べる */
+.tbl.fit th, .tbl.fit td { padding: var(--sp-1); }
+@media (max-width: 480px) {
+  .tbl.fit, .tbl.fit :where(thead, tbody) { display: block; }
+  .tbl.fit tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border); }
+  .tbl.fit thead td { display: none; }
+  .tbl.fit tbody th { grid-column: 1 / -1; padding-bottom: 0; }
+  .tbl.fit :where(th, td) { border-bottom: 0; }
+  .tbl.fit td { white-space: normal; word-break: keep-all; }
+  .tbl.fit th small { display: inline; }
+}
 .tbl td.diff { color: var(--accent); font-weight: 800; }
 
 .tabs { display: flex; gap: var(--sp-2); border-bottom: 1px solid var(--border); margin-bottom: var(--sp-3); }
