@@ -10,7 +10,9 @@
   var STEP = 0.05, BIG = 0.5;   // ← → で 0.05%、Shift と ← → で 0.5%。引いたときも 0.05% きざみ
   var LINE = 0.1;               // 線の点は 0.1% ずつ
   var MIN_END = 3;              // 横の端は、今の金利の 2 倍と 3% の大きいほう（欄の max を超えない）
-  var W = 640, H = 300, L = 96, R = 14, T = 16, Bm = 44;
+  var W = 640, H = 300, R = 32, T = 16, Bm = 44;
+
+  var leftRoom = (typeof module !== 'undefined' && module.exports ? require('./chart-geom.js') : root.ChartGeom).leftRoom;   // 縦の目もりの字が入る左の余白
 
   function r2(v) { return Math.round(v * 100) / 100; }
   function bound(v) { return v === '' || v === null || v === undefined ? null : Number(v); }
@@ -52,9 +54,10 @@
 
   /**
    * 図の枠と線。rate = 今の当初の金利、min・max = 欄の属性、xMax を渡すとその端のまま（引いている間と、印にフォーカスがある間）。
-   * 線の点は 0.1% ずつと横の端と今の金利。エラーになる金利の点は pay が null（線を切る）
+   * 線の点は 0.1% ずつと横の端と今の金利。エラーになる金利の点は pay が null（線を切る）。
+   * minL = 上に並ぶ残高の図の左の余白（2 つの図の左端を揃える）
    */
-  function frame(Calc, input, rate, min, max, xMax) {
+  function frame(Calc, input, rate, min, max, xMax, minL) {
     var x0 = bound(min) !== null ? bound(min) : 0;
     if (!xMax) xMax = autoEnd(rate, max);
     var pts = [];
@@ -67,6 +70,7 @@
     line.forEach(function (p) { if (p.pay !== null && p.pay > top) top = p.pay; });
     var yStep = niceStep(top / 4), yMax = Math.ceil(top / yStep) * yStep;
     var xStep = niceStep((xMax - x0) / 5);
+    var L = Math.max(minL || 0, leftRoom(yMax / 10000), leftRoom((yMax - yStep) / 10000));
     return {
       W: W, H: H, L: L, R: R, T: T, Bm: Bm, x0: x0, xMax: xMax, xStep: xStep, yMax: yMax, yStep: yStep, line: line,
       x: function (v) { return L + (W - L - R) * (v - x0) / (xMax - x0); },

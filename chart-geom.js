@@ -7,7 +7,7 @@
   'use strict';
 
   var MAN = 10000;
-  var W = 640, H = 340, L = 96, R = 14, T = 16, Bm = 44;
+  var W = 640, H = 340, R = 32, T = 16, Bm = 44;
 
   /** 「◯年目◯か月目」→ 何か月目（1 始まり） */
   function monthIndex(y, m) { return (y - 1) * 12 + m; }
@@ -20,6 +20,12 @@
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
   }
 
+  /** 縦の目もりの字（22px の「3,000万」など）が入る左の余白。字の幅は、いちばん広い字体（BIZ UDPGothic の数字 16.5）で見る */
+  function leftRoom(man) {
+    var t = man.toLocaleString('ja-JP');
+    return Math.max(96, Math.ceil(t.replace(/,/g, '').length * 16.5 + (t.split(',').length - 1) * 8 + 24 + 6 + 4));
+  }
+
   /** 借入の最初の残高（1 か月目の返済の前） */
   function startBalance(res) { var r = res.rows[0]; return r.balance + r.principal + r.prepay; }
 
@@ -29,6 +35,7 @@
     var maxB = Math.max(startBalance(a), b ? startBalance(b) : 0);
     var yStep = niceStep(maxB / MAN / 4);
     var yMax = Math.ceil(maxB / MAN / yStep) * yStep;
+    var L = leftRoom(yMax);
     return {
       W: W, H: H, L: L, R: R, T: T, Bm: Bm, maxM: maxM, yStep: yStep, yMax: yMax,
       x: function (k) { return L + (W - L - R) * k / maxM; },
@@ -88,7 +95,7 @@
   }
 
   var ChartGeom = {
-    monthIndex: monthIndex, yearMonthOf: yearMonthOf, niceStep: niceStep, scale: scale,
+    monthIndex: monthIndex, yearMonthOf: yearMonthOf, niceStep: niceStep, leftRoom: leftRoom, scale: scale,
     monthAtX: monthAtX, markRange: markRange, canMove: canMove, reach: reach, clamp: clamp, marks: marks,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = ChartGeom;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-field="kakei">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,14 +18,14 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#eef0f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#15191d" media="(prefers-color-scheme: dark)">
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "住宅ローン 返済シミュレーター",
+    "name": "住宅ローン 返済",
     "description": "変動金利が上がった時に毎月の返済がいくら増えるか、繰上返済で利息と期間がどれだけ減るかを試算します。5年ルール・125%ルール、元利均等・元金均等に対応。借入額は物件価格・頭金・諸費用からも出せます。登録不要。",
     "url": "https://yorozu-craft.com/loan-sim/",
     "applicationCategory": "UtilitiesApplication",
@@ -42,118 +42,109 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
+  <!-- 答えの面は main.js で描くので、描き終わるまで本体を見えなくしてレイアウトのずれ（CLS）を防ぐ。3 秒たったら必ず見せる -->
+  <script>document.documentElement.classList.add('js-loading');setTimeout(function(){document.documentElement.classList.remove('js-loading');},3000);</script>
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>住宅ローン 返済シミュレーター</h1>
-    <p class="subtitle">金利が上がった時の毎月の返済額と、繰上返済で減る利息・短くなる期間が出ます。</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
+    <a class="v3-lang" href="../en/" lang="en" hreflang="en">English</a>
   </header>
 
-  <!-- 固定バー（SCREEN.md 1.1・D59）: 結果が出たあと、結果が画面の外にあるときだけ上端に出す。読み込み時は無い（CLS を出さない） -->
-  <div class="fixed-bar fixbar-narrow" id="fixbar" role="status" hidden>
-    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span> ▸ 結果へ</a>
+  <!-- 答えの数字が画面の外にある間、上端に出す 1 行（SCREEN.md 1.1「v3 の頁」）。読み込み時は無い（CLS を出さない） -->
+  <div class="fixed-bar v3-pin" id="fixbar" role="status" hidden>
+    <a href="#result-card" id="fixbar-link"><span id="fixbar-text"></span></a>
   </div>
 
-  <main class="app-main layout-2col">
+  <main class="v3-tool">
 
-    <p class="badge" id="asof">一般的な返済ルールで計算（<span id="asof-date"></span>時点）</p>
-
-    <!-- 1. 借入条件（必須の入力。SCREEN.md 1.1 の 2）。一部の人だけの入力は結果の後ろの「くわしく入れる」へ -->
-    <fieldset class="card req" id="req">
-      <legend>借入条件</legend>
-      <fieldset class="field">
-        <legend>借入額の決め方</legend>
-        <label class="inline"><input type="radio" name="mode" value="purchase" checked> 物件価格・頭金・諸費用から</label>
-        <label class="inline"><input type="radio" name="mode" value="direct"> 借入額を直接入れる</label>
+    <!-- 1 画面目: 答えの面と、必須の 3 つの入力 -->
+    <section class="v3-first" aria-labelledby="h-tool">
+      <h1 id="h-tool"><span>住宅ローン</span> <span>返済</span></h1>
+      <div class="v3-out" id="result-card" tabindex="-1">
+        <div class="v3-stick"><div class="v3-live" id="summary" aria-live="polite">
+          <p id="cond"></p>
+          <p class="v3-num" id="result-main"><span id="k-monthly">—</span><small>円</small></p>
+          <p class="v3-next" id="next"></p>
+          <div class="v3-say" id="errors" role="alert" hidden></div>
+          <div class="v3-bar" id="bar"><div><p><span>借りた額</span><b id="k-loan"></b></p></div><div><p><span>利息</span><b id="k-interest">—</b></p></div></div>
+          <details class="v3-rows" id="rows">
+            <summary>内訳</summary>
+            <dl><dt>総返済額</dt><dd id="k-total">—</dd><dt>利息の割合</dt><dd id="k-ratio">—</dd><dt>完済</dt><dd id="k-end">—</dd></dl>
+          </details>
+        </div></div>
+      </div>
+      <fieldset class="v3-in" id="req">
+        <legend class="visually-hidden">借入条件</legend>
+        <div class="v3-f">
+          <label for="loan">借入額</label>
+          <span class="v3-v"><input type="number" id="loan" inputmode="decimal" min="0" step="10"><i>万円</i></span>
+          <input type="range" data-for="loan" min="500" max="8000" step="50" aria-label="借入額">
+        </div>
+        <div class="v3-f">
+          <label for="years">返済期間</label>
+          <span class="v3-v"><input type="number" id="years" inputmode="numeric" min="1" max="50" step="1"><i>年</i></span>
+          <input type="range" data-for="years" min="5" max="50" step="1" aria-label="返済期間">
+        </div>
+        <div class="v3-f">
+          <label for="rate0">金利</label>
+          <span class="v3-v"><input type="number" id="rate0" inputmode="decimal" min="0" max="20" step="0.01"><i>%</i></span>
+          <input type="range" data-for="rate0" min="0" max="5" step="0.05" aria-label="金利">
+        </div>
       </fieldset>
-      <div id="purchase-fields">
-        <div class="grid2">
-          <div class="field">
-            <label for="price">物件価格（万円）</label>
-            <input type="number" id="price" inputmode="decimal" min="0" step="10">
-          </div>
-          <div class="field">
-            <label for="down">頭金（万円）</label>
-            <input type="number" id="down" inputmode="decimal" min="0" step="10">
-          </div>
-        </div>
-        <p class="calc-line">借入額 ＝ 物件価格 ＋ 諸費用 − 頭金 ＝ <strong id="loan-derived">—</strong></p>
-      </div>
-      <div class="field" id="direct-fields" hidden>
-        <label for="loan">借入額（万円）</label>
-        <input type="number" id="loan" inputmode="decimal" min="0" step="10">
-      </div>
-      <div class="grid2">
-        <div class="field">
-          <label for="years">返済期間（年）</label>
-          <input type="number" id="years" inputmode="numeric" min="1" max="50" step="1">
-        </div>
-        <div class="field">
-          <label for="rate0">当初の金利（年 %）</label>
-          <input type="number" id="rate0" inputmode="decimal" min="0" max="20" step="0.01">
-        </div>
-      </div>
-    </fieldset>
-
-    <!-- 4. 結果 -->
-    <section class="card result result-card" aria-labelledby="h-result" aria-live="polite" id="result-card" tabindex="-1">
-      <h2 id="h-result">試算の結果</h2>
-      <div id="errors" class="msg field-error" role="alert" hidden></div>
-      <div id="warnings" class="msg notice" hidden></div>
-      <div id="summary">
-        <dl class="kpi" id="result-main">
-          <div><dt>毎月の返済額</dt><dd id="k-monthly">—</dd></div>
-          <div><dt>総返済額</dt><dd id="k-total">—</dd></div>
-          <div><dt>利息の総額</dt><dd id="k-interest">—</dd></div>
-          <div><dt>完済</dt><dd id="k-end">—</dd></div>
-        </dl>
-        <ul id="payment-changes" class="changes"></ul>
-        <p class="small" id="to-nenmatsu">年末調整でローン控除を計算に入れるなら → <a href="../seido-keisan/nenmatsu/">年末調整の計算（控除証明書の金額を入力）</a></p>
-      </div>
     </section>
 
+    <div class="v3-rest">
     <!-- くわしく入れる（SCREEN.md 1.1 の 4）。summary に今の状態を出す。開いた状態は保存しない -->
-    <div class="opts" id="opts">
-      <details class="card opt" id="opt-costs">
-        <summary>諸費用: <span class="opt-state" id="sum-costs"></span></summary>
-        <div class="field">
-          <label for="costs">諸費用</label>
-          <div class="with-unit">
-            <input type="number" id="costs" inputmode="decimal" min="0" step="0.1">
-            <select id="costs-unit" aria-label="諸費用の単位">
-              <option value="man">万円</option>
-              <option value="pct">%（物件価格に対して）</option>
-            </select>
+    <div class="v3-opts" id="opts">
+      <details class="v3-opt" id="opt-loan">
+        <summary>借入額の決め方 <span class="opt-state" id="sum-loan"></span></summary>
+        <fieldset class="field">
+          <legend class="visually-hidden">借入額の決め方</legend>
+          <label class="inline"><input type="radio" name="mode" value="direct" checked> 借入額を直接入れる</label>
+          <label class="inline"><input type="radio" name="mode" value="purchase"> 物件価格・頭金・諸費用から</label>
+        </fieldset>
+        <div id="purchase-fields" hidden>
+          <div class="grid2">
+            <div class="field">
+              <label for="price">物件価格（万円）</label>
+              <input type="number" id="price" inputmode="decimal" min="0" step="10">
+            </div>
+            <div class="field">
+              <label for="down">頭金（万円）</label>
+              <input type="number" id="down" inputmode="decimal" min="0" step="10">
+            </div>
           </div>
+          <div class="field">
+            <label for="costs">諸費用</label>
+            <div class="with-unit">
+              <input type="number" id="costs" inputmode="decimal" min="0" step="0.1">
+              <select id="costs-unit" aria-label="諸費用の単位">
+                <option value="man">万円</option>
+                <option value="pct">%（物件価格に対して）</option>
+              </select>
+            </div>
+          </div>
+          <p class="calc-line">借入額 ＝ 物件価格 ＋ 諸費用 − 頭金 ＝ <strong id="loan-derived">—</strong></p>
         </div>
       </details>
 
-      <details class="card opt" id="opt-method">
-        <summary>返済方式・返済開始の年月: <span class="opt-state" id="sum-method"></span></summary>
-        <div class="grid2">
-          <div class="field">
-            <label for="method">返済方式</label>
-            <p class="hint">元利均等は毎月の返済額が一定、元金均等は元金が一定</p>
-            <select id="method">
-              <option value="annuity">元利均等</option>
-              <option value="principal">元金均等</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="start">返済開始の年月</label>
-            <input type="month" id="start">
-          </div>
-        </div>
-      </details>
-
-      <details class="card opt" id="opt-rate">
-        <summary>金利（変わる時期を行で足す）: <span class="opt-state" id="sum-rate">変わらない</span></summary>
+      <details class="v3-opt" id="opt-rate">
+        <summary>金利が途中で変わる <span class="opt-state" id="sum-rate">変わらない</span></summary>
         <div id="rate-rows" class="rows"></div>
         <div class="btn-row">
           <button type="button" class="btn" id="add-rate">＋ 金利が変わる時期を足す</button>
         </div>
-        <p class="small">上昇シナリオを一発で入れる（足した行は置き換わります）：</p>
+        <p class="small no-print">上昇シナリオを一発で入れる（足した行は置き換わります）：</p>
         <div class="btn-row" id="presets">
           <button type="button" class="btn" data-preset="yearly">毎年 +0.1%（10 年間）</button>
           <button type="button" class="btn" data-preset="y5">5 年後に +1%</button>
@@ -162,17 +153,8 @@
         </div>
       </details>
 
-      <details class="card opt" id="opt-rules">
-        <summary>変動金利の返済額のルール（元利均等のときだけ）: <span class="opt-state" id="sum-rules"></span></summary>
-        <fieldset class="field rules" id="rules">
-          <label class="inline"><input type="checkbox" id="rule5"> 5 年ルール（返済額の見直しは 5 年ごと）</label>
-          <label class="inline"><input type="checkbox" id="rule125"> 125% ルール（見直し後は前回の 1.25 倍まで）</label>
-          <p class="small">採用している金融機関と、していない金融機関があります。ご自身の契約を確かめてください（<a href="./guide.html#rules">ルールの説明</a>）。</p>
-        </fieldset>
-      </details>
-
-      <details class="card opt" id="opt-pre">
-        <summary>繰上返済（何回でも足せる）: <span class="opt-state" id="sum-pre">なし</span></summary>
+      <details class="v3-opt" id="opt-pre">
+        <summary>繰上返済 <span class="opt-state" id="sum-pre">なし</span></summary>
         <div id="pre-rows" class="rows"></div>
         <div class="btn-row">
           <button type="button" class="btn" id="add-pre">＋ 繰上返済を足す</button>
@@ -194,10 +176,78 @@
           <input type="number" id="kojo-house" inputmode="decimal" min="0" step="10">
         </div>
       </details>
+
+      <details class="v3-opt print-state" id="opt-method">
+        <summary>返済方式と開始の年月 <span class="opt-state" id="sum-method"></span></summary>
+        <div class="grid2">
+          <div class="field">
+            <label for="method">返済方式</label>
+            <p class="hint">元利均等は毎月の返済額が一定、元金均等は元金が一定</p>
+            <select id="method">
+              <option value="annuity">元利均等</option>
+              <option value="principal">元金均等</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="start">返済開始の年月</label>
+            <input type="month" id="start">
+          </div>
+        </div>
+      </details>
+
+      <details class="v3-opt print-state" id="opt-rules">
+        <summary>変動金利の返済額のルール <span class="opt-state" id="sum-rules"></span></summary>
+        <fieldset class="field rules" id="rules">
+          <label class="inline"><input type="checkbox" id="rule5"> 5 年ルール（返済額の見直しは 5 年ごと）</label>
+          <label class="inline"><input type="checkbox" id="rule125"> 125% ルール（見直し後は前回の 1.25 倍まで）</label>
+          <p class="small">採用している金融機関と、していない金融機関があります。ご自身の契約を確かめてください（<a href="./guide.html#rules">ルールの説明</a>）。</p>
+        </fieldset>
+      </details>
+
+      <details class="v3-opt" id="opt-refi">
+        <summary>借り換え・固定への変更と比べる <span class="opt-state" id="sum-refi">なし</span></summary>
+        <div class="grid2">
+          <div class="field">
+            <label for="refi-bal">今の残高（万円）</label>
+            <input type="number" id="refi-bal" inputmode="decimal" min="0" step="10">
+          </div>
+          <div class="field">
+            <label for="refi-y">残りの年数</label>
+            <span class="when"><input type="number" class="short" id="refi-y" inputmode="numeric" min="0" max="50" step="1">年<input type="number" class="short" id="refi-m" aria-label="残りの年数のか月" inputmode="numeric" min="0" max="11" step="1">か月</span>
+          </div>
+          <div class="field">
+            <label for="refi-rate">今の金利（年 %）</label>
+            <input type="number" id="refi-rate" inputmode="decimal" min="0" max="20" step="0.01">
+          </div>
+          <div class="field">
+            <label for="refi-new">替えた後の金利（年 %）</label>
+            <input type="number" id="refi-new" inputmode="decimal" min="0" max="20" step="0.01">
+          </div>
+          <div class="field">
+            <label for="refi-cost">掛かる費用（万円）</label>
+            <input type="number" id="refi-cost" inputmode="decimal" min="0" step="1">
+          </div>
+        </div>
+        <div aria-live="polite">
+          <div id="refi-errors" class="msg field-error" hidden></div>
+          <div id="refi-result" hidden>
+            <table class="tbl fit">
+              <thead><tr><td></td><th scope="col">今のまま</th><th scope="col">替えた後</th><th scope="col">差</th></tr></thead>
+              <tbody id="refi-body"></tbody>
+            </table>
+            <p class="small">残りの年数は同じで、金利が最後まで変わらない時の額。</p>
+          </div>
+        </div>
+      </details>
     </div>
 
-    <!-- 5. 繰上返済の効果 -->
-    <section class="card" aria-labelledby="h-effect" id="effect" hidden>
+    <div id="warnings" class="msg notice v3-end" hidden></div>
+    <section class="v3-sec" id="changes-box" aria-labelledby="h-changes" hidden>
+      <h2 id="h-changes">返済額の変わり方</h2>
+      <ul id="payment-changes" class="changes"></ul>
+    </section>
+
+    <section class="v3-sec" aria-labelledby="h-effect" id="effect" hidden>
       <h2 id="h-effect">繰上返済の効果</h2>
       <div class="table-wrap" tabindex="0">
         <table class="tbl fit">
@@ -209,45 +259,7 @@
       <p class="small" id="kojo-note" hidden>控除は本人の税額に収まる時の額。</p>
     </section>
 
-    <!-- 借り換え・固定への変更。今の 3 つの欄は、上の借入条件から出した値で始まる -->
-    <details class="card opt" id="opt-refi">
-      <summary>借り換え・固定への変更と比べる: <span class="opt-state" id="sum-refi">なし</span></summary>
-      <div class="grid2">
-        <div class="field">
-          <label for="refi-bal">今の残高（万円）</label>
-          <input type="number" id="refi-bal" inputmode="decimal" min="0" step="10">
-        </div>
-        <div class="field">
-          <label for="refi-y">残りの年数</label>
-          <span class="when"><input type="number" class="short" id="refi-y" inputmode="numeric" min="0" max="50" step="1">年<input type="number" class="short" id="refi-m" aria-label="残りの年数のか月" inputmode="numeric" min="0" max="11" step="1">か月</span>
-        </div>
-        <div class="field">
-          <label for="refi-rate">今の金利（年 %）</label>
-          <input type="number" id="refi-rate" inputmode="decimal" min="0" max="20" step="0.01">
-        </div>
-        <div class="field">
-          <label for="refi-new">替えた後の金利（年 %）</label>
-          <input type="number" id="refi-new" inputmode="decimal" min="0" max="20" step="0.01">
-        </div>
-        <div class="field">
-          <label for="refi-cost">掛かる費用（万円）</label>
-          <input type="number" id="refi-cost" inputmode="decimal" min="0" step="1">
-        </div>
-      </div>
-      <div aria-live="polite">
-        <div id="refi-errors" class="msg field-error" hidden></div>
-        <div id="refi-result" hidden>
-          <table class="tbl fit">
-            <thead><tr><td></td><th scope="col">今のまま</th><th scope="col">替えた後</th><th scope="col">差</th></tr></thead>
-            <tbody id="refi-body"></tbody>
-          </table>
-          <p class="small">残りの年数は同じで、金利が最後まで変わらない時の額。</p>
-        </div>
-      </div>
-    </details>
-
-    <!-- 6. グラフ・返済表 -->
-    <section class="card" aria-labelledby="h-detail">
+    <section class="v3-sec" aria-labelledby="h-detail">
       <h2 id="h-detail">残高の推移と返済表</h2>
       <div class="tabs" role="tablist" aria-label="表示の切り替え">
         <button type="button" role="tab" id="tab-chart" aria-controls="panel-chart" aria-selected="true">グラフ</button>
@@ -276,8 +288,8 @@
       </div>
     </section>
 
-    <!-- 7. シナリオ比較 -->
-    <details class="card opt no-print" id="scn-box">
+    <div class="v3-opts v3-sec">
+    <details class="v3-opt no-print" id="scn-box">
       <summary>条件を保存して比べる</summary>
       <div class="field">
         <label for="scn-name">今の条件に名前を付けて保存（最大 10 件・この端末のブラウザにだけ保存）</label>
@@ -304,16 +316,14 @@
       <p id="share-msg" class="small" aria-live="polite"></p>
     </details>
 
-    <section class="card note">
-      <p>この計算は目安です。実際の返済額は借入先の金融機関が決めます。借入や投資の助言ではありません。</p>
-      <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
-      <details class="about-tool card opt no-print" id="about-tool">
+    <!-- about-tool: 道具の説明（使い方ページの要約。WRITING 1 章） -->
+      <details class="about-tool v3-opt no-print" id="about-tool">
         <summary>この道具について（使い方・しくみ・注意）</summary>
         <h3>住宅ローン 返済シミュレーターでわかること</h3>
         <p>借入額・返済期間・金利から、毎月の返済額・総返済額・利息の総額・完済の年月を出します。金利が途中で変わる場合と繰上返済を何回でも足せて、条件を名前を付けて保存すると最大 10 件まで並べて比べられます。</p>
         <h3>使い方の要点</h3>
         <ul>
-          <li>物件価格・頭金・諸費用から借入額を出すか、借入額を直接入れ、返済期間・返済方式・返済開始の年月を選びます。</li>
+          <li>借入額・返済期間・金利を入れます。借入額は「くわしく」の中で物件価格・頭金・諸費用からも出せます。返済方式と返済開始の年月もそこで選びます。</li>
           <li>金利が変わる時期と繰上返済は「◯年目◯か月目」の行で足します。「毎年 +0.1%」などのボタンで上昇の筋書きも一度に入れられます。</li>
         </ul>
         <h3>しくみ</h3>
@@ -322,18 +332,24 @@
         <p>計算は目安です。実際の返済額は金融機関の計算と端数の扱いで変わります。毎月の返済表は CSV で保存して表計算ソフトで開けます。</p>
       </details>
       <!-- /about-tool -->
+    </div>
 
-      <p class="link-row"><a href="./guide.html">使い方・期間短縮と返済額軽減の違い・5 年ルールと 125% ルール・よくある質問</a></p>
+    <div class="v3-end">
+      <p>この計算は目安です。実際の返済額は借入先の金融機関が決めます。借入や投資の助言ではありません。</p>
+      <p class="small" id="asof">一般的な返済ルールで計算（<span id="asof-date"></span>時点）</p>
+      <p class="link-row"><a href="./guide.html"><span>使い方・期間短縮と返済額軽減の違い・<span class="v3-nb">5 年ルール</span>と <span class="v3-nb">125% ルール</span>・よくある質問</span></a></p>
+      <p class="link-row" id="to-nenmatsu"><a href="../seido-keisan/nenmatsu/">年末調整の計算（ローン控除の証明書の金額を入力）</a></p>
       <p class="link-row"><a href="./kinri/">金利の今と昔（国債の金利と物価の前年比の推移）</a></p>
-    </section>
+    </div>
+    </div>
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
-        <li><a href="./" aria-current="page">住宅ローン 返済シミュレーター</a></li>
+        <li><a href="./" aria-current="page">住宅ローン 返済</a></li>
         <li><a href="./guide.html">使い方・よくある質問</a></li>
         <li><a href="./kinri/">金利の今と昔</a></li>
         <li><a href="../about.html">運営者情報</a></li>
@@ -351,6 +367,7 @@
   <script src="./chart-geom.js"></script>
   <script src="./rate-line.js"></script>
   <script src="./screen-parts.js"></script>
+  <script src="./screen-v3.js"></script>
   <script src="./reset-storage.js"></script>
   <script src="./main.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
