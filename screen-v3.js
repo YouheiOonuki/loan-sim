@@ -57,8 +57,9 @@
     b.classList.toggle('is-ex', on);
   };
 
-  // 紙: 何も入れていない「くわしく」は、名と「なし」の 1 行だけにする
+  // 紙: 何も入れていない「くわしく」は、名と「なし」の 1 行だけにする。空の日付・年月の欄は出さない（is-blank）
   function none() {
+    Array.prototype.forEach.call(document.querySelectorAll('.v3-tool input:is([type="date"], [type="month"])'), function (b) { b.classList.toggle('is-blank', !b.value); });
     Array.prototype.forEach.call(document.querySelectorAll('.v3-opt'), function (d) {
       var s = d.querySelector('.opt-state');
       d.classList.toggle('is-none', !!s && /^(入力なし|なし|変わらない|直接入れる|0 人)$/.test(s.textContent.trim()));
@@ -84,8 +85,8 @@
     b.addEventListener('focus', function () { b.select(); });
   });
 
-  // 内訳の行: 広い幅では開いて出す（SCREEN 1.1。800px 以下は畳む）
-  var wide = root.matchMedia('(min-width: 801px)');
+  // 内訳の行: 広い幅では開いて出す（SCREEN 1.1。960px 以下は畳む）
+  var wide = root.matchMedia('(min-width: 961px)');
   function rows() { Array.prototype.forEach.call(document.querySelectorAll('.v3-rows'), function (d) { d.open = wide.matches; }); }
   rows();
   wide.addEventListener('change', rows);
