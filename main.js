@@ -403,10 +403,9 @@
     var varying = state.method === 'principal';
     var up = Calc.simulate(Object.assign(toInput(state, true), { rates: ratesOf(state).map(function (r) { return { from: r.from, rate: r.rate + 1 }; }) }));
     var yen1 = function (v) { return Math.round(v).toLocaleString('ja-JP'); };
-    // 3 つとも例なら頭に 1 つ、一部だけなら例のままの値の頭に付ける
+    // 3 つとも例なら頭に「例:」、一部だけなら「一部は例:」（yorozu-plans D2036）
     var exs = [exLoan(), !!ex.years, !!ex.rate0], all = exs.every(Boolean);
-    var tag = function (i) { return exs[i] && !all ? '例\u00a0' : ''; };
-    $('cond').textContent = (all ? '例:\u00a0' : '') + tag(0) + manShort(P) + 'を' + (tag(1) ? ' ' : '') + tag(1) + num(state.years) + '年、' + tag(2) + num(state.rate0) + '%\u2060で、' + (varying ? '初回' : '毎月');
+    $('cond').textContent = (all ? '例:\u00a0' : exs.some(Boolean) ? '一部は例:\u00a0' : '') + manShort(P) + 'を' + num(state.years) + '年、' + num(state.rate0) + '%\u2060で、' + (varying ? '初回' : '毎月');
     V3.num('k-monthly', yen1(first), '円');
     // 金利をどの時期も 1% 上げて、同じ計算をした時との差
     $('next').hidden = up.errors.length > 0;

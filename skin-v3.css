@@ -75,6 +75,7 @@ html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); fo
 .v3-num[data-len="l"] { --k: 0.6; }
 .v3-num[data-len="t"] { --k: 0.5; letter-spacing: 0; }   /* 数字でない答え（対象外・過不足なし） */
 html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
+html .v3-out .v3-second { font-size: 20px; line-height: 1.5; margin-bottom: 8px; }   /* 2 つ目の答え（大きい数字は 1 つ） */
 .v3-next > span { display: inline-block; }
 .v3-next span span { white-space: pre-wrap; }
 .v3-next b { font-size: 1.25em; white-space: nowrap; }
@@ -115,9 +116,16 @@ html .v3-f > label { font-size: 18px; margin: 0; word-break: keep-all; }
 .v3-ex { font-size: 15px; color: var(--muted); margin-left: 4px; }
 html .v3-v input[type="number"] { width: 148px; height: 56px; font-size: 28px; font-weight: 700; text-align: right; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); appearance: textfield; }
 html .v3-v.is-yen input[type="number"] { width: 204px; }
-html .v3-tool input.is-ex { color: var(--ex); }
+html .v3-tool :is(input, select).is-ex { color: var(--ex); }
 .v3-v input::-webkit-inner-spin-button, .v3-v input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .v3-f > .v3-sub { grid-column: 1 / -1; margin-top: 8px; }   /* 箱のフォーカスの輪が字に触れない間 */
+/* 選ぶ欄: 名前の下に、箱を行の幅いっぱいに */
+.v3-v.is-sel { grid-column: 1 / -1; align-items: center; }
+html .v3-v.is-sel select { flex: 1; min-width: 0; width: 100%; max-width: none; height: 56px; font-size: 18px; font-weight: 700; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); }
+.v3-v.is-sel i { min-width: 1.4em; }
+/* はい・いいえの欄: 行の全部が押せる。箱は右の端 */
+html .v3-f.is-chk > label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--tap); cursor: pointer; }
+.v3-f.is-chk input[type="checkbox"] { flex: none; width: 28px; height: 28px; margin-right: 2.3em; accent-color: var(--field-ink); }
 .v3-f input[type="range"] { grid-column: 1 / -1; width: 100%; height: var(--tap); margin: 0; accent-color: var(--field-ink); cursor: pointer; }
 
 /* 入力の後ろ: くわしく入れる・そのほかの節。箱で囲まず、行の間の線だけ */
@@ -135,6 +143,17 @@ html .v3-opt > summary .opt-state { flex: none; max-width: 50%; word-break: keep
 .v3-end { margin-top: 32px; }
 .v3-end p + p { margin-top: 4px; }
 .v3-end .is-stale { color: var(--error); }
+
+/* 入力のすぐ後ろの、ほかの頁や声から値を入れる 1 つ */
+:is(.v3-relay, .v3-rest > .voice-box) { margin: 16px 0 20px; }
+:is(.v3-relay, .v3-rest > .voice-box) p { margin-top: 8px; }
+.v3-opt ul.small { padding-left: 1.3em; }
+#asof-date { white-space: nowrap; }
+/* 答えの理由の一覧と判定の節: 箱で囲まない */
+html .v3-rest .msgs { margin: 20px 0; padding: 0; list-style: none; }
+html .v3-rest .msgs:empty { display: none; }
+html .v3-rest .msgs li { margin: 0; padding: 6px 0; border: 0; background: none; }
+html .v3-rest .judge-box { border: 0; border-top: 1px solid var(--border); border-radius: 0; background: none; padding: 14px 0; }
 
 /* 途中で折らないひとかたまり */
 .v3-nb { white-space: nowrap; }
@@ -242,7 +261,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-out .v3-num { font-size: min(68px, 17.4vw); margin: 0 0 10px; }
   html .v3-out .v3-num[data-len="m"] { font-size: min(52px, 14vw); }
   html .v3-out .v3-num[data-len="l"] { font-size: min(40px, 10.6vw); }
-  html .v3-out .v3-num[data-len="t"] { font-size: 44px; line-height: 1.3; }
+  html .v3-out .v3-num[data-len="t"] { font-size: min(44px, 12vw); line-height: 1.3; }
   html .v3-out .v3-next { font-size: 18px; line-height: 1.5; }
   .v3-bar { margin: 8px 0 34px; }
   .v3-bar.is-two { margin-bottom: 62px; }
@@ -260,6 +279,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-f { padding: 10px 0; }
   .v3-f:first-of-type { border-top: 0; }
   html .v3-v input[type="number"] { height: 48px; width: 124px; font-size: 24px; }
+  html .v3-v.is-sel select { height: 48px; font-size: 17px; }
   html .v3-v.is-yen input[type="number"] { width: 180px; }   /* 8 桁（25000000）が入る幅。下の狭い幅も同じ */
   /* トップ */
   .v3-top h1 { padding-top: 14px; }
@@ -290,12 +310,13 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-out .v3-live > p:first-child { font-size: 16px; }
   .v3-f { column-gap: 8px; }
   html .v3-f > label { font-size: 16px; }
+  html .v3-v.is-sel select { font-size: 16px; padding: 0 4px 0 8px; }
   .v3-v { gap: 6px; }
   .v3-ex { margin-left: 2px; }
 }
 @media print {
   /* 紙に要らない物: ボタン（図の上の印は残す）・何も入れていない「くわしく」と、行の右の字で足りる「くわしく」（print-state）の中・空の欄 */
-  .v3-tool button:not(.mark), .v3-tool [role="tablist"] { display: none !important; }
+  .v3-relay, .v3-rest > .voice-box, .v3-tool button:not(.mark), .v3-tool [role="tablist"] { display: none !important; }
   .v3-opt:is(.is-none, .print-state) > :not(summary) { display: none !important; }
   .v3-tool :is(.field, .v3-f):has(input:placeholder-shown) { display: none !important; }
   .v3-tool :is(.field, .v3-f, tr, .chart, .rate-fig), .v3-idx li { break-inside: avoid; }

@@ -8,7 +8,7 @@
    - 頭の探す窓: 触った時に初めて、トップと同じ一覧（/search-index.json）と script（/top-find.js・/top.js）を読む。それまで何も読まない */
 (function (root) {
   'use strict';
-  function lenOf(t) { return /^[−-]?[\d,.]+$/.test(t) ? (t.length <= 7 ? 's' : t.length <= 9 ? 'm' : 'l') : 't'; }
+  function lenOf(t) { return /^[約−-]?[\d,.]+$/.test(t) ? (t.length <= 7 ? 's' : t.length <= 9 ? 'm' : 'l') : 't'; }
   var api = { lenOf: lenOf };
   root.ScreenV3 = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
