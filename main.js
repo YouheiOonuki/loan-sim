@@ -162,7 +162,7 @@
     simple.forEach(function (k) { $(k === 'rate0' ? 'rate0' : k).value = state[k]; });
     $('costs-unit').value = state.costsUnit;
     $('method').value = state.method;
-    $('start').value = state.start;
+    fillStart();
     $('rule5').checked = !!state.rule5;
     $('rule125').checked = !!state.rule125;
     setMode();
@@ -211,7 +211,7 @@
     });
     if (row) sel.value = row.id;
     $('kojo-house').value = state.kojo.house;
-    $('kojo-kind-field').hidden = !row;
+    $('kojo-start-field').hidden = $('kojo-kind-field').hidden = !row;
     $('kojo-house-field').hidden = !row || !row.lateCap;
   }
   $('kojo-year').addEventListener('change', function (e) { state.kojo.year = e.target.value; fillKojo(); schedule(); });
@@ -230,7 +230,13 @@
   });
   $('costs-unit').addEventListener('change', function (e) { state.costsUnit = e.target.value; touch('costs'); schedule(); });
   $('method').addEventListener('change', function (e) { state.method = e.target.value; syncVisibility(); schedule(); });
-  $('start').addEventListener('input', function (e) { if (e.target.value) { state.start = e.target.value; schedule(); } });
+  // 返済開始の年月の欄は 2 つ（「返済方式と開始の年月」と、控除の入居の年の隣）。どちらで替えても同じ値
+  function fillStart(from) {
+    ['start', 'kojo-start'].forEach(function (id) { if (id !== from) $(id).value = state.start; });
+  }
+  ['start', 'kojo-start'].forEach(function (id) {
+    $(id).addEventListener('input', function (e) { if (/^\d{4}-(0[1-9]|1[0-2])$/.test(e.target.value)) { state.start = e.target.value; fillStart(id); schedule(); } });
+  });
   $('rule5').addEventListener('change', function (e) { state.rule5 = e.target.checked; schedule(); });
   $('rule125').addEventListener('change', function (e) { state.rule125 = e.target.checked; schedule(); });
   document.querySelectorAll('input[name="mode"]').forEach(function (r) {
@@ -455,6 +461,7 @@
     if (state.rule125) rules.push('125%\u00a0ルール');
     setText('sum-rules', rules.length ? rules.join('・') : 'なし');
     setText('sum-pre', state.prepays.length ? state.prepays.length + ' 回' : 'なし');
+    renderGap();
   }
 
   // --- 固定バー（SCREEN.md 1.1・D59）: 結果が画面の外にあるときだけ上端に出す（screen-parts.js）。
@@ -480,6 +487,17 @@
     $('effect-body').innerHTML = rows.map(function (r) {
       return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="diff">' + r[3] + '</td></tr>';
     }).join('');
+  }
+  // 入居の年と返済開始の年が違う時に、控除がどの残高から出ているかを出す（借り換えた人は違ってよいので、止めない）
+  function gapText(year, s, principal, months) {
+    if (!year || year === s.y) return '';
+    return '入居の年（' + year + '年）と違います。' + (principal > 0 && months > 0
+      ? '控除は、' + s.y + '年' + s.m + '月から' + manShort(principal) + 'を' + termLabel(months).replace(/ /g, '') + 'で返す時の残高で計算します。' : '');
+  }
+  function renderGap() {
+    var t = gapText(kojoRow() ? num(state.kojo.year) : 0, startYM(), principalOf(state), Math.round(num(state.years) * 12));
+    $('kojo-gap').hidden = !t;
+    setText('kojo-gap', t);
   }
   // 繰上返済で減る住宅ローン控除（kojo.js）の行。受けていない・対象外なら null
   function kojoEffect() {

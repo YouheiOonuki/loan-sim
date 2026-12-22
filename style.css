@@ -205,6 +205,9 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
 
 .note p + p { margin-top: var(--sp-2); }
 
+/* 控除の入居の年と返済開始の年が違う時の 1 行 */
+.kojo-gap { font-size: var(--fs-s); margin-top: var(--sp-2); }
+
 /* くわしく入れる（折りたたみ） */
 details.card.opt { padding-block: 0; margin-bottom: var(--sp-2); }
 details.card.opt > summary { display: block; color: var(--accent); list-style: none; }
