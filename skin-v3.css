@@ -320,9 +320,8 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-now a, html .v3-now a:first-child { display: flex; align-items: flex-start; background: none; color: #14181b; border-top: 4px solid var(--field); min-height: 0; padding: 6pt 0; }
   .v3-now .v3-n { font-size: 20pt; }
   .v3-idx { columns: 3; }
-  .v3-top { padding-bottom: 0; }
-  .v3-top :is(.yt-shelves, .yt-cards, .yt-shelf, main) { margin-bottom: 0; padding-bottom: 0; }
+  .v3-top .yt-cf, .v3-top .yt-cf a { min-height: 0; margin-bottom: 0; padding-bottom: 0; }
   .v3-top .yt-dates { margin-top: 0; }
-  .v3-top .yt-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16pt; }
+  .v3-top .yt-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12pt 16pt; }
   .v3-top :is(.yt-cards, .yt-dates) { padding-left: 0; padding-right: 0; }
 }
