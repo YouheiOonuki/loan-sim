@@ -103,5 +103,5 @@ test('例の印: 共有の URL から開いた値は例ではなく、共有に�
   assert.match(main, /state\[k\] = e\.target\.value;\n      touch\(k\);/);
   assert.match(main, /state\.rate0 = k;\n    touch\('rate0'\);/);
   assert.equal((main.match(/ex = \{\}; fromShare = false;/g) || []).length, 2, '保存した条件・ファイルから読んだ値');
-  assert.match(main, /all \? '例:\\u00a0' : ''/);
+  assert.match(main, /all \? '例:\\u00a0' : exs\.some\(Boolean\) \? '一部は例:\\u00a0' : ''/);
 });

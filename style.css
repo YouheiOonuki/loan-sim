@@ -231,5 +231,5 @@ details.card.opt[open] > summary { border-bottom: 1px solid var(--border); margi
    箱を名指しする。裸の :where(p, li) は、親が字を持つ文中のリンクにも当たる（yorozu-plans QUEUE Q-518） */
 :where(html:not([data-skin="base"])) :where(.link-row, #kojo-sources > li, #kojo-calc-sources > li, .footer-nav li) > a:only-child { display: inline-flex; align-items: center; min-height: var(--tap); }
 
-/* 答えの面の条件の 1 行: 「例」が 2 つ付いても、金利の桁（1% と 1.05%）で行の数が替わらない（帯が動かない） */
-@media (max-width: 430px) { html .v3-out #cond { font-size: 16px; } }
+/* 答えの面の条件の 1 行: 金利の桁（1% と 1.05%）で行の数が替わらない（帯が動かない）。この幅は 16px で 1 行、これより狭い幅は 18px で 2 行 */
+@media (min-width: 376px) and (max-width: 430px) { html .v3-out #cond { font-size: 16px; } }
