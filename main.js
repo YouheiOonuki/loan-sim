@@ -8,6 +8,7 @@
   var Calc = window.Calc;
   var K = window.Constants;
   var Geom = window.ChartGeom;
+  var Refi = window.Refi;
   var MAN = 10000;
 
   // --- ブラウザへの保存（README「ツールを追加するとき」12） ---
@@ -49,6 +50,8 @@
       years: 35, method: 'annuity', start: nextMonth(),
       rate0: 1.0, rates: [], rule5: true, rule125: true,
       prepays: [], fee: 0,
+      // 今の残高・残り・金利の空は「上の借入条件から出した値を使う」
+      refi: { bal: '', y: '', m: '', rate: '', newRate: '', cost: 0 },
     };
   }
   // 共有リンクや古い保存データを、今の形にそろえる
@@ -63,6 +66,9 @@
     d.prepays = d.prepays.slice(0, 60).map(function (p) {
       return { y: +p.y || 1, m: +p.m || 1, amount: +p.amount || 0, type: p.type === 'reduce' ? 'reduce' : 'shorten' };
     });
+    var refi = d.refi && typeof d.refi === 'object' ? d.refi : {};
+    d.refi = defaults().refi;
+    Object.keys(d.refi).forEach(function (k) { if (['string', 'number'].indexOf(typeof refi[k]) >= 0) d.refi[k] = String(refi[k]).slice(0, 20); });
     if (!/^\d{4}-\d{2}$/.test(d.start)) d.start = nextMonth();
     return d;
   }
@@ -74,6 +80,7 @@
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
   function yen(v) { return Math.round(v).toLocaleString('ja-JP') + ' 円'; }
   function man(v) { return (Math.round(v / 1000) / 10).toLocaleString('ja-JP', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' 万円'; }
+  function blank(v) { return String(v).trim() === ''; }
   var monthIndex = Geom.monthIndex;
   function startYM() {
     var p = state.start.split('-');
@@ -99,7 +106,6 @@
   // 変える行の金利の空は、時期が返済期間の中に在る時に見る。時期も空の行（時期の欄は 1 年目 1 か月目に寄る）は、今までどおり時期の文で止まる
   function ratesOf(s) {
     var months = Math.round(num(s.years) * 12);
-    var blank = function (v) { return String(v).trim() === ''; };
     var missing = blank(s.rate0) || s.rates.some(function (r) {
       var from = monthIndex(r.y, r.m);
       return blank(r.rate) && from >= 2 && from <= months;
@@ -120,6 +126,7 @@
   }
 
   // --- 入力欄と状態のやりとり ---
+  var REFI = { 'refi-bal': 'bal', 'refi-y': 'y', 'refi-m': 'm', 'refi-rate': 'rate', 'refi-new': 'newRate', 'refi-cost': 'cost' };
   var simple = ['price', 'down', 'costs', 'loan', 'years', 'rate0', 'fee'];
   function fillForm() {
     simple.forEach(function (k) { $(k === 'rate0' ? 'rate0' : k).value = state[k]; });
@@ -129,6 +136,7 @@
     $('rule5').checked = !!state.rule5;
     $('rule125').checked = !!state.rule125;
     document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === state.mode; });
+    Object.keys(REFI).forEach(function (id) { $(id).value = state.refi[REFI[id]]; });
     renderRateRows();
     renderPreRows();
     syncVisibility();
@@ -145,6 +153,17 @@
 
   simple.forEach(function (k) {
     $(k).addEventListener('input', function (e) { state[k] = e.target.value; schedule(); });
+  });
+  // 借り換えの欄。年と か月は 1 組で、年が空なら 2 つとも「上の条件から」に戻す
+  Object.keys(REFI).forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      if (id === 'refi-y' || id === 'refi-m') {
+        state.refi.y = $('refi-y').value;
+        state.refi.m = blank(state.refi.y) ? '' : $('refi-m').value;
+      } else state.refi[REFI[id]] = $(id).value;
+      schedule();
+    });
+    $(id).addEventListener('blur', function () { if (blank($(id).value)) schedule(); });
   });
   $('costs-unit').addEventListener('change', function (e) { state.costsUnit = e.target.value; schedule(); });
   $('method').addEventListener('change', function (e) { state.method = e.target.value; syncVisibility(); schedule(); });
@@ -301,6 +320,7 @@
     $('errors').innerHTML = errs.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('');
     $('summary').classList.toggle('is-stale', errs.length > 0);
     $('to-nenmatsu').hidden = errs.length > 0;
+    renderRefi();
     if (errs.length) { setBar(''); hideRateLine(); return; }
 
     $('warnings').hidden = !withPre.warnings.length;
@@ -373,6 +393,40 @@
     $('effect-body').innerHTML = rows.map(function (r) {
       return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="diff">' + r[3] + '</td></tr>';
     }).join('');
+  }
+  // --- 借り換え・固定への変更（refi.js）。触っていない欄は、上の借入条件から出した今の値を入れておく ---
+  function renderRefi() {
+    var s = startYM(), t = new Date(), f = state.refi;
+    var cur = Refi.current(Calc, toInput(state, true), (t.getFullYear() - s.y) * 12 + t.getMonth() + 1 - s.m);
+    function fill(id, own, v) { if (own && $(id) !== document.activeElement) $(id).value = cur ? v : ''; }
+    fill('refi-bal', blank(f.bal), cur && Math.round(cur.balance / 1000) / 10);
+    fill('refi-y', blank(f.y), cur && Math.floor(cur.months / 12));
+    fill('refi-m', blank(f.y), cur && cur.months % 12);
+    fill('refi-rate', blank(f.rate), cur && cur.rate);
+
+    var ready = ['refi-bal', 'refi-y', 'refi-rate', 'refi-new'].every(function (id) { return !blank($(id).value); });
+    var r = ready ? Refi.compare(Calc, {
+      balance: num($('refi-bal').value) * MAN, months: Math.round(num($('refi-y').value) * 12 + num($('refi-m').value)), method: state.method,
+      rate: num($('refi-rate').value), newRate: num($('refi-new').value), cost: num($('refi-cost').value) * MAN,
+    }) : null;
+    var bad = r && r.errors.length > 0, ok = r && !bad;
+    $('refi-errors').hidden = !bad;
+    $('refi-errors').innerHTML = bad ? r.errors.map(function (x) { return '<p>' + esc(x) + '</p>'; }).join('') : '';
+    $('refi-result').hidden = !ok;
+    setText('sum-refi', ok ? '毎月 ' + diffYen(r.next.monthly - r.now.monthly) : 'なし');
+    if (!ok) return;
+    var rows = [
+      ['毎月の返済額' + (state.method === 'principal' ? '<small>（初回）</small>' : ''), yen(r.now.monthly), yen(r.next.monthly), diffYen(r.next.monthly - r.now.monthly)],
+      ['総返済額<small>（費用込み）</small>', man(r.now.total), man(r.next.total), diffMan(r.next.total - r.now.total)],
+    ];
+    $('refi-body').innerHTML = rows.map(function (x) {
+      return '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td><td>' + x[2] + '</td><td class="diff">' + x[3] + '</td></tr>';
+    }).join('') + (r.payback === 0 ? '' : '<tr><th scope="row">費用を取り戻すまで</th><td colspan="3" class="diff">' +
+      (r.payback === null ? '残りの期間では取り戻せない' : r.payback + ' か月' + (r.payback >= 12 ? '（' + termLabel(r.payback) + '）' : '')) + '</td></tr>');
+  }
+  function diffYen(v) {
+    if (Math.abs(v) < 0.5) return '±0';
+    return (v < 0 ? '−' : '＋') + yen(Math.abs(v));
   }
   function diffMan(v) {
     if (Math.abs(v) < 500) return '±0';

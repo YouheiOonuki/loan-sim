@@ -195,6 +195,43 @@
       </div>
     </section>
 
+    <!-- 借り換え・固定への変更。今の 3 つの欄は、上の借入条件から出した値で始まる -->
+    <details class="card opt" id="opt-refi">
+      <summary>借り換え・固定への変更と比べる: <span class="opt-state" id="sum-refi">なし</span></summary>
+      <div class="grid2">
+        <div class="field">
+          <label for="refi-bal">今の残高（万円）</label>
+          <input type="number" id="refi-bal" inputmode="decimal" min="0" step="10">
+        </div>
+        <div class="field">
+          <label for="refi-y">残りの年数</label>
+          <span class="when"><input type="number" class="short" id="refi-y" inputmode="numeric" min="0" max="50" step="1">年<input type="number" class="short" id="refi-m" aria-label="残りの年数のか月" inputmode="numeric" min="0" max="11" step="1">か月</span>
+        </div>
+        <div class="field">
+          <label for="refi-rate">今の金利（年 %）</label>
+          <input type="number" id="refi-rate" inputmode="decimal" min="0" max="20" step="0.01">
+        </div>
+        <div class="field">
+          <label for="refi-new">替えた後の金利（年 %）</label>
+          <input type="number" id="refi-new" inputmode="decimal" min="0" max="20" step="0.01">
+        </div>
+        <div class="field">
+          <label for="refi-cost">掛かる費用（万円）</label>
+          <input type="number" id="refi-cost" inputmode="decimal" min="0" step="1">
+        </div>
+      </div>
+      <div aria-live="polite">
+        <div id="refi-errors" class="msg field-error" hidden></div>
+        <div id="refi-result" hidden>
+          <table class="tbl fit">
+            <thead><tr><td></td><th scope="col">今のまま</th><th scope="col">替えた後</th><th scope="col">差</th></tr></thead>
+            <tbody id="refi-body"></tbody>
+          </table>
+          <p class="small">残りの年数は同じで、金利が最後まで変わらない時の額。</p>
+        </div>
+      </div>
+    </details>
+
     <!-- 6. グラフ・返済表 -->
     <section class="card" aria-labelledby="h-detail">
       <h2 id="h-detail">残高の推移と返済表</h2>
@@ -295,6 +332,7 @@
   <script src="./used.js"></script>
   <script src="./constants.js"></script>
   <script src="./calc.js"></script>
+  <script src="./refi.js"></script>
   <script src="./chart-geom.js"></script>
   <script src="./rate-line.js"></script>
   <script src="./screen-parts.js"></script>

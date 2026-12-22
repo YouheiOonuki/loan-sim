@@ -135,6 +135,8 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
 .row input.short { width: 4.5rem; }
 .row input.mid { width: 6.5rem; }
 .when { display: inline-flex; align-items: center; gap: var(--sp-1); }
+.field .when { white-space: nowrap; }
+.field .when input[type="number"] { width: 4.5rem; }
 .row .at { color: var(--muted); font-size: var(--fs-s); }
 .row .btn { margin-left: auto; min-width: var(--tap); padding: 0 var(--sp-2); }
 
@@ -167,6 +169,7 @@ label.inline input { width: 1.4rem; height: 1.4rem; accent-color: var(--accent);
   .tbl.fit :where(th, td) { border-bottom: 0; }
   .tbl.fit td { white-space: normal; word-break: keep-all; }
   .tbl.fit th small { display: inline; }
+  .tbl.fit td[colspan] { grid-column: 1 / -1; }
 }
 .tbl td.diff { color: var(--accent); font-weight: 800; }
 
