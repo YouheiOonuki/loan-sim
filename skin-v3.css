@@ -36,7 +36,7 @@ html body a { color: inherit; text-decoration: underline; text-decoration-thickn
 html body h2 { font-size: 26px; line-height: var(--lh-tight); }
 
 /* 頭: 左にサイトの名、中に探す窓、右に English（全頁で同じ） */
-.v3-head { display: grid; grid-template-columns: 1fr minmax(0, 520px) 1fr; align-items: center; gap: 32px; padding: 18px var(--gut); min-height: 88px; }
+.v3-head { display: grid; grid-template-columns: minmax(max-content, 1fr) minmax(0, 520px) 1fr; align-items: center; gap: 32px; padding: 18px var(--gut); min-height: 88px; }
 .v3-head > a { display: inline-flex; align-items: center; min-height: var(--tap); min-width: var(--tap); }
 .v3-head .v3-logo { justify-self: start; font-weight: 700; font-size: 20px; text-decoration: none; }
 .v3-head .v3-lang { justify-self: end; justify-content: flex-end; font-size: 15px; }
@@ -73,6 +73,7 @@ html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); fo
 .v3-num small { font-size: 0.32em; letter-spacing: 0; margin-left: 0.12em; }
 .v3-num[data-len="m"] { --k: 0.76; }
 .v3-num[data-len="l"] { --k: 0.6; }
+html .v3-out .v3-num[data-len="w"] { --k: 0.8; letter-spacing: 0; line-height: 1.2; }   /* 答えが語・日付 1 つの頁（全角 5 字の幅まで。ScreenV3.word）。数字と同じ大きさ */
 .v3-num[data-len="t"] { --k: 0.5; letter-spacing: 0; }   /* 数字でない答え（対象外・過不足なし） */
 html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
 html .v3-out .v3-second { font-size: 20px; line-height: 1.5; margin-bottom: 8px; }   /* 2 つ目の答え（大きい数字は 1 つ） */
@@ -131,6 +132,8 @@ html .v3-v.is-sel.is-short select { flex: none; width: 204px; }
 /* 日付の欄: 金額の欄と同じ幅の箱を、右の線を揃えて */
 .v3-v:is(.is-date, .is-short) i { min-width: 2.3em; text-align: right; }
 html .v3-v input[type="date"] { width: 204px; min-width: 0; height: 56px; font-size: 19px; font-weight: 700; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); }
+/* 2 列になった直後の幅は入力の列が狭い。箱を詰めて、欄の名前を語の途中で折らない */
+@media (min-width: 801px) and (max-width: 960px) { html .v3-v input[type="date"], html .v3-v.is-sel.is-short select { width: 168px; font-size: 17px; padding: 0 10px; } }
 /* はい・いいえの欄: 行の全部が押せる。箱は右の端 */
 html .v3-f.is-chk > label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: var(--tap); cursor: pointer; }
 .v3-f.is-chk input[type="checkbox"] { flex: none; width: 28px; height: 28px; margin-right: 2.3em; accent-color: var(--field-ink); }
@@ -279,6 +282,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-out .v3-num { font-size: min(68px, 17.4vw); margin: 0 0 10px; }
   html .v3-out .v3-num[data-len="m"] { font-size: min(52px, 14vw); }
   html .v3-out .v3-num[data-len="l"] { font-size: min(40px, 10.6vw); }
+  html .v3-out .v3-num[data-len="w"] { font-size: min(64px, 16.4vw); }
   html .v3-out .v3-num[data-len="t"] { font-size: min(44px, 12vw); line-height: 1.3; }
   html .v3-out .v3-next { font-size: 18px; line-height: 1.5; }
   .v3-bar { margin: 8px 0 34px; }
