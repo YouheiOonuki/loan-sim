@@ -324,9 +324,6 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-head .yt-search { grid-column: 1 / -1; grid-row: 2; }
   .v3-head .yt-row input, .v3-head .yt-row .yt-go { font-size: 16px; }
   .v3-head :is(.v3-logo, .v3-lang) { padding: 0; }
-  /* 名前が長い欄（is-top）: 名前を箱の上の 1 行に、箱は行の幅いっぱいに */
-  .v3-f.is-top > :is(label, .v3-v) { grid-column: 1 / -1; }
-  html .v3-f.is-top .v3-v.is-yen input[type="number"] { flex: 1; min-width: 0; width: 100%; }
   /* トップ */
   .v3-top h1 { padding-top: 14px; }
   .v3-now { grid-template-columns: 1fr; }
@@ -362,6 +359,12 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
 }
 @media (min-width: 801px) and (max-width: 900px) { .v3-now .v3-n { font-size: 32px; } }   /* 7 桁の額と「円」が列に収まる */
 @media (min-width: 801px) and (max-width: 1100px) { .v3-idx { columns: 2; } .v3-top .yt-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 名前が長い欄（is-top）: 入力の列が狭い幅では、名前を箱の上の 1 行に、箱は行の幅いっぱいに */
+@media (max-width: 800px), (min-width: 961px) and (max-width: 1239px) {
+  .v3-f.is-top > :is(label, .v3-v) { grid-column: 1 / -1; }
+  html .v3-f.is-top .v3-v.is-yen input[type="number"] { flex: 1; min-width: 0; width: 100%; }
+}
 
 /* いちばん狭い幅: 条件の行が、金利の桁（1% と 1.05%）で 2 行にならない */
 @media (max-width: 359px) {
