@@ -58,3 +58,14 @@ test('帯は本当の割合（元金と利息をそのまま渡す）。「5 年
   assert.match(main, /'5\\u00a0年ルール'/);
   assert.match(main, /'125%\\u00a0ルール'/);
 });
+
+test('金利の図の左の余白は、残高の図と同じ。印刷の「返済方式…」「変動金利…」は名と値の行だけ', () => {
+  const G = require('../chart-geom.js'), RL = require('../rate-line.js');
+  for (const man of [500, 3000, 12000, 999999]) {
+    const input = { principal: man * 10000, months: 420, method: 'annuity', rates: [{ from: 1, rate: 1 }], rule5: false, rule125: false, prepayments: [], prepayFee: 0 };
+    const sc = G.scale(Calc.simulate(input), null), f = RL.frame(Calc, input, 1, '0', '15', 0, sc.L);
+    assert.deepEqual([f.L, f.R, f.W], [sc.L, sc.R, sc.W], String(man));
+  }
+  assert.match(main, /RL\.frame\([^)]*rateHeld, chartScale\.L\)/);
+  for (const id of ['opt-method', 'opt-rules']) assert.ok(html.includes(`class="v3-opt print-state" id="${id}"`), id);
+});

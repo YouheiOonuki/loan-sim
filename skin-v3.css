@@ -77,17 +77,19 @@ html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); fo
 html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
 .v3-next span { display: inline-block; }
 .v3-next b { font-size: 1.25em; white-space: nowrap; }
-/* 帯の幅は本当の割合（ScreenV3.bar）。字が入らない側は is-out が付き、字を帯の下へ出す */
-.v3-bar { display: flex; position: relative; }
-.v3-bar.is-out { margin-bottom: 40px; }
+/* 帯の幅は本当の割合（ScreenV3.bar）。2 つ目の字はいつも帯の下（割合が変わっても帯が動かない）。1 つ目の字は、入らない時だけ is-out が付いて下へ出る */
+.v3-bar { display: flex; position: relative; margin-bottom: 40px; }
 .v3-bar > div { min-height: 92px; min-width: 0; display: flex; align-items: flex-end; }
 .v3-bar p { white-space: nowrap; padding: 10px 14px; }
 .v3-out .v3-bar p { color: inherit; }
 .v3-bar :is(span, b) { display: block; }
-.v3-bar .is-out p { position: absolute; top: calc(100% + 6px); left: 0; padding: 0; color: #ffffff; }
-.v3-bar .is-out:last-child p { left: auto; right: 0; }
-.v3-bar .is-out :is(span, b) { display: inline; }
-.v3-bar .is-out b { margin-left: 8px; }
+.v3-out .v3-bar > :is(.is-out, :last-child) p { position: absolute; top: calc(100% + 6px); left: 0; padding: 0; color: #ffffff; }
+.v3-out .v3-bar > :last-child p { left: auto; right: 0; }
+/* 2 つとも下で、1 行に並ばない時（狭い幅で利息が大半の時）だけ 2 行 */
+.v3-bar.is-two { margin-bottom: 68px; }
+.v3-out .v3-bar.is-two > :last-child p { top: calc(100% + 34px); }
+.v3-bar > :is(.is-out, :last-child) :is(span, b) { display: inline; }
+.v3-bar > :is(.is-out, :last-child) b { margin-left: 8px; }
 .v3-bar > div:first-child { background: #ffffff; color: var(--field); }
 .v3-bar > div:last-child { background: #ecece9; background: color-mix(in srgb, var(--field) 30%, #ffffff); color: var(--ink); }
 .v3-bar span { font-size: 15px; font-weight: 700; line-height: 1.4; }
@@ -234,15 +236,15 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-out .v3-num[data-len="l"] { font-size: min(40px, 10.6vw); }
   html .v3-out .v3-num[data-len="t"] { font-size: 44px; line-height: 1.3; }
   html .v3-out .v3-next { font-size: 18px; line-height: 1.5; }
-  .v3-bar { margin-top: 8px; }
+  .v3-bar { margin: 8px 0 34px; }
+  .v3-bar.is-two { margin-bottom: 62px; }
   .v3-bar > div { min-height: 62px; }
-  .v3-bar > :not(.is-out) p { padding: 6px 10px; }
+  .v3-bar > div:first-child:not(.is-out) p { padding: 6px 10px; }
   .v3-bar b { font-size: 18px; }
   .v3-rows { margin-top: 8px; }
   .v3-rows:not(.v3-bar + *) { margin-top: 22px; }   /* 字体が替わっても、数字のコンマが上の線に触れない */
   .v3-bar + .v3-rows > summary { border-top: 0; }
-  .v3-bar.is-out { margin-bottom: 34px; }
-  .v3-bar.is-out + .v3-rows { margin-top: 0; }
+  .v3-bar + .v3-rows { margin-top: 0; }
   .v3-in, .v3-rest { padding: 0 var(--gut); }
   .v3-rest:last-child { padding-bottom: 40px; }
   .v3-f { padding: 10px 0; }
@@ -274,15 +276,19 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
 }
 @media (min-width: 801px) and (max-width: 1100px) { .v3-idx { columns: 2; } .v3-top .yt-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
+/* いちばん狭い幅: 条件の行が、金利の桁（1% と 1.05%）で 2 行にならない */
+@media (max-width: 359px) {
+  html .v3-out .v3-live > p:first-child { font-size: 16px; }
+}
 @media print {
-  /* 紙に要らない物: ボタン（図の上の印は残す）・何も入れていない「くわしく」の中・空の欄 */
+  /* 紙に要らない物: ボタン（図の上の印は残す）・何も入れていない「くわしく」と、行の右の字で足りる「くわしく」（print-state）の中・空の欄 */
   .v3-tool button:not(.mark), .v3-tool [role="tablist"] { display: none !important; }
-  .v3-opt.is-none > :not(summary) { display: none !important; }
+  .v3-opt:is(.is-none, .print-state) > :not(summary) { display: none !important; }
   .v3-tool :is(.field, .v3-f):has(input:placeholder-shown) { display: none !important; }
   .v3-tool :is(.field, .v3-f, tr, .chart, .rate-fig), .v3-idx li { break-inside: avoid; }
   .v3-opt.changes { break-inside: avoid; }
   .v3-sec > h2 { break-after: avoid; }
-  .v3-end .link-row { display: none; }
+  .v3-end .link-row, .v3-top .yt-first { display: none; }
   .v3-top .yt-fold::details-content { content-visibility: visible; display: block; }
   .v3-top .yt-fold > summary::after, .v3-top .yt-more > summary { content: none; display: none; }
   .v3-opt > summary::after, .v3-opt[open] > summary::after { content: none; }
@@ -298,11 +304,12 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-live { display: block; }
   .v3-out :is(p, dt, dd, summary, b) { color: #14181b; }
   html .v3-out .v3-num, html .v3-out .v3-num[data-len] { font-size: 36pt; margin: 0 0 6pt; }
-  .v3-bar { border: 1px solid #14181b; margin: 8pt 0 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .v3-bar { border: 1px solid #14181b; margin: 8pt 0 26pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .v3-bar.is-two { margin-bottom: 47pt; }
   .v3-bar > div { min-height: 40pt; }
   .v3-bar > div:first-child { background: #ffffff; color: #14181b; }
   .v3-bar > div:last-child { background: #ececec; border-left: 1px solid #14181b; }
-  .v3-bar .is-out p { color: #14181b; }
+  .v3-out .v3-bar > :is(.is-out, :last-child) p { color: #14181b; }
   .v3-rows > summary { display: none; }
   .v3-rows::details-content { content-visibility: visible; display: block; }
   .v3-rows :is(dt, dd) { border-top-color: #cfd5da; padding: 3pt 0; }
@@ -313,6 +320,9 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-now a, html .v3-now a:first-child { display: flex; align-items: flex-start; background: none; color: #14181b; border-top: 4px solid var(--field); min-height: 0; padding: 6pt 0; }
   .v3-now .v3-n { font-size: 20pt; }
   .v3-idx { columns: 3; }
+  .v3-top { padding-bottom: 0; }
+  .v3-top :is(.yt-shelves, .yt-cards, .yt-shelf, main) { margin-bottom: 0; padding-bottom: 0; }
+  .v3-top .yt-dates { margin-top: 0; }
   .v3-top .yt-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16pt; }
-  .v3-top :is(.yt-cards, .yt-dates, .yt-first) { padding-left: 0; padding-right: 0; }
+  .v3-top :is(.yt-cards, .yt-dates) { padding-left: 0; padding-right: 0; }
 }

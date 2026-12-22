@@ -649,7 +649,7 @@
     var ri = $('rate0'), rate = num(state.rate0), input = toInput(state, true);
     var pay = RL.payAt(Calc, input, rate);
     if (pay === null) { hideRateLine(); return; }
-    var f = RL.frame(Calc, input, rate, ri.min, ri.max, rateHeld);
+    var f = RL.frame(Calc, input, rate, ri.min, ri.max, rateHeld, chartScale.L);
     var svg = document.createElementNS(SVGNS, 'svg');
     svg.setAttribute('viewBox', '0 0 ' + f.W + ' ' + f.H);
     svg.setAttribute('role', 'img');

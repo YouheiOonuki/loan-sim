@@ -54,9 +54,10 @@
 
   /**
    * 図の枠と線。rate = 今の当初の金利、min・max = 欄の属性、xMax を渡すとその端のまま（引いている間と、印にフォーカスがある間）。
-   * 線の点は 0.1% ずつと横の端と今の金利。エラーになる金利の点は pay が null（線を切る）
+   * 線の点は 0.1% ずつと横の端と今の金利。エラーになる金利の点は pay が null（線を切る）。
+   * minL = 上に並ぶ残高の図の左の余白（2 つの図の左端を揃える）
    */
-  function frame(Calc, input, rate, min, max, xMax) {
+  function frame(Calc, input, rate, min, max, xMax, minL) {
     var x0 = bound(min) !== null ? bound(min) : 0;
     if (!xMax) xMax = autoEnd(rate, max);
     var pts = [];
@@ -69,7 +70,7 @@
     line.forEach(function (p) { if (p.pay !== null && p.pay > top) top = p.pay; });
     var yStep = niceStep(top / 4), yMax = Math.ceil(top / yStep) * yStep;
     var xStep = niceStep((xMax - x0) / 5);
-    var L = Math.max(leftRoom(yMax / 10000), leftRoom((yMax - yStep) / 10000));
+    var L = Math.max(minL || 0, leftRoom(yMax / 10000), leftRoom((yMax - yStep) / 10000));
     return {
       W: W, H: H, L: L, R: R, T: T, Bm: Bm, x0: x0, xMax: xMax, xStep: xStep, yMax: yMax, yStep: yStep, line: line,
       x: function (v) { return L + (W - L - R) * (v - x0) / (xMax - x0); },

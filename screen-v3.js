@@ -1,7 +1,7 @@
 /* v3 の皮の頁の動き（yorozu-plans DESIGN.md 4.2・SCREEN.md 1.1「v3 の頁」）。計算にはかかわらない。
    正本は youheioonuki.github.io の tools/common/v3/screen-v3.js。各ツールの screen-v3.js はその写し（tools/sync-common.mjs で配る。手で直さない）
    - ScreenV3.num(id, 字, 単位): 答えの数字を書く。字の数で大きさの段を決める（7 字まで・8〜9 字・10 字以上・数字でない）
-   - ScreenV3.bar(id, [額, 額]): 帯の幅を本当の割合にする。字が入らない側の字は帯の下へ出す（is-out）
+   - ScreenV3.bar(id, [額, 額]): 帯の幅を本当の割合にする。2 つ目の字はいつも帯の下、1 つ目の字は入らない時だけ下へ出す（is-out）
    - ScreenV3.sync(): つまみ（<input type="range" data-for="数字の箱の id">）を、数字の箱の今の値に合わせる。画面が箱に値を書いた後に呼ぶ
    - つまみを動かすと、箱に値を入れて input を出す（detail は 'slide'。画面はこの時だけ、待たずに計算し直す）
    - 頭の探す窓: 触った時に初めて、トップと同じ一覧（/search-index.json）と script（/top-find.js・/top.js）を読む。それまで何も読まない */
@@ -22,15 +22,13 @@
 
   var bars = {};
   function place(id) {
-    var e = document.getElementById(id), v = bars[id], sum = v[0] + v[1], w = e.clientWidth, any = false;
-    Array.prototype.forEach.call(e.children, function (d, i) {
-      d.classList.remove('is-out');
-      d.style.flex = v[i] + ' 1 0';
-      var out = d.firstElementChild.offsetWidth > w * v[i] / sum;
-      d.classList.toggle('is-out', out);
-      any = any || out;
-    });
-    e.classList.toggle('is-out', any);
+    var e = document.getElementById(id), v = bars[id], sum = v[0] + v[1], a = e.children[0];
+    a.style.flex = v[0] + ' 1 0';
+    e.children[1].style.flex = v[1] + ' 1 0';
+    a.classList.remove('is-out');
+    e.classList.remove('is-two');
+    a.classList.toggle('is-out', a.firstElementChild.offsetWidth > e.clientWidth * v[0] / sum);
+    e.classList.toggle('is-two', a.classList.contains('is-out') && a.firstElementChild.offsetWidth + e.children[1].firstElementChild.offsetWidth + 12 > e.clientWidth);
   }
   api.bar = function (id, values) { bars[id] = values; place(id); };
   root.addEventListener('resize', function () { Object.keys(bars).forEach(place); });
