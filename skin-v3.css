@@ -112,7 +112,7 @@ html .v3-f > label { font-size: 18px; margin: 0; word-break: keep-all; }
 .v3-v i { font-style: normal; min-width: 3.4em; white-space: nowrap; }   /* 「万円 例」の幅。印が消えても箱が動かない */
 .v3-v.is-yen i { min-width: 2.3em; }
 /* 例のままの値（ScreenV3.example）: 単位の隣に「例」、数字は 1 段うすい字 */
-.v3-ex { font-size: 14px; color: var(--muted); margin-left: 4px; }
+.v3-ex { font-size: 15px; color: var(--muted); margin-left: 4px; }
 html .v3-v input[type="number"] { width: 148px; height: 56px; font-size: 28px; font-weight: 700; text-align: right; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); appearance: textfield; }
 html .v3-v.is-yen input[type="number"] { width: 204px; }
 html .v3-tool input.is-ex { color: var(--ex); }
@@ -223,6 +223,9 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-live > .v3-rows:not(.v3-bar + *) { margin-top: 20px; }
   .v3-bar + .v3-rows { margin-top: 22px; }
   .v3-rows[open] > summary { display: none; }
+  /* 数字の下の補足の 1 行: PC は面に、狭い幅は「内訳」の中に出す（面が伸びて、触っている欄が下がらない） */
+  .v3-rows > .v3-narrow { display: none; }
+  .v3-wide:not([hidden]) + .v3-next { margin-top: 8px; }
   html .fixed-bar.v3-pin { display: none; }
   .v3-top .yt-fold::details-content { content-visibility: visible; display: block; }
   .v3-top .yt-fold > summary { pointer-events: none; }
@@ -247,6 +250,8 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-bar > div:first-child:not(.is-out) p { padding: 6px 10px; }
   .v3-bar b { font-size: 18px; }
   .v3-rows { margin-top: 8px; }
+  html .v3-live > .v3-wide { display: none; }
+  .v3-rows > .v3-narrow { padding-bottom: 10px; }
   .v3-rows:not(.v3-bar + *) { margin-top: 22px; }   /* 字体が替わっても、数字のコンマが上の線に触れない */
   .v3-bar + .v3-rows > summary { border-top: 0; }
   .v3-bar + .v3-rows { margin-top: 0; }
@@ -255,7 +260,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-f { padding: 10px 0; }
   .v3-f:first-of-type { border-top: 0; }
   html .v3-v input[type="number"] { height: 48px; width: 124px; font-size: 24px; }
-  html .v3-v.is-yen input[type="number"] { width: 170px; }
+  html .v3-v.is-yen input[type="number"] { width: 180px; }   /* 8 桁（25000000）が入る幅。下の狭い幅も同じ */
   /* トップ */
   .v3-top h1 { padding-top: 14px; }
   .v3-now { grid-template-columns: 1fr; }
@@ -276,8 +281,8 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
 }
 @media (max-width: 360px) {
   html .v3-now a, html .v3-now a:first-child { grid-template-columns: minmax(0, 1fr); }
-  html .v3-v.is-yen input[type="number"] { width: 136px; font-size: 22px; padding: 0 8px; }
 }
+@media (max-width: 374px) { html .v3-v.is-yen input[type="number"] { width: 146px; font-size: 20px; padding: 0 8px; } }
 @media (min-width: 801px) and (max-width: 1100px) { .v3-idx { columns: 2; } .v3-top .yt-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* いちばん狭い幅: 条件の行が、金利の桁（1% と 1.05%）で 2 行にならない */
