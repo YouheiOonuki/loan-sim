@@ -105,3 +105,13 @@ test('控除の終わりより後の繰上返済は、数える年が無い', ()
   assert.ok(r.from > r.to);
   assert.deepEqual([r.none, r.withPre], [0, 0]);
 });
+
+test('2,600 万・30 年・1.5%、5 年目 12 か月目に 100 万、入居 2024 年・認定住宅: 返済開始の年月で、減る控除の額と年分が変わる', () => {
+  const x = input({ principal: 2600 * MAN, months: 360, rates: [{ from: 1, rate: 1.5 }] });
+  const at = (startYear, startMonth) => J.loss(C, x, opt({ row: row(2024, 'n-nintei'), year: 2024, startYear, startMonth }));
+  const got = (y, m) => { const r = at(y, m); return [r.from, r.to, r.none, r.withPre]; };
+  assert.deepEqual(got(2027, 1), [2031, 2036, 862200, 818600]);
+  assert.deepEqual(got(2024, 1), [2028, 2036, 1218500, 1151500]);
+  assert.deepEqual(got(2024, 4), [2029, 2036, 1072400, 1012800]);
+  assert.deepEqual(got(2024, 12), [2029, 2036, 1101800, 1042700]);
+});
