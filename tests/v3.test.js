@@ -41,3 +41,20 @@ test('頭の探す窓: 触った時に読む形（data-lazy）。JSON-LD の nam
   const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, '');
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]).name, h1);
 });
+
+test('残高の図: 左の余白に縦の目もりの字が、右の余白に最後の年の字の半分が入る（22px。数字は 16.5、万は 24 で見る）', () => {
+  const G = require('../chart-geom.js');
+  for (const man of [500, 3000, 9000, 12000, 95000]) {
+    const r = Calc.simulate({ principal: man * 10000, months: 360, method: 'annuity', rates: [{ from: 1, rate: 1 }], rule5: false, rule125: false, prepayments: [], prepayFee: 0 });
+    const sc = G.scale(r, null), t = sc.yMax.toLocaleString('ja-JP');
+    assert.ok(sc.L - 6 >= t.replace(/,/g, '').length * 16.5 + (t.split(',').length - 1) * 8 + 24, t);
+    assert.ok(sc.R >= (2 * 16.5 + 24) / 2, '右');
+  }
+});
+
+test('帯は本当の割合（元金と利息をそのまま渡す）。「5 年ルール」「125% ルール」は折らないひとかたまり', () => {
+  assert.match(main, /V3\.bar\('bar', \[P, withPre\.totalInterest\]\);/);
+  assert.match(html, /<span class="v3-nb">5 年ルール<\/span>と <span class="v3-nb">125% ルール<\/span>/);
+  assert.match(main, /'5\\u00a0年ルール'/);
+  assert.match(main, /'125%\\u00a0ルール'/);
+});

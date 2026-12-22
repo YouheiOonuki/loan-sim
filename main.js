@@ -380,8 +380,7 @@
     if (!up.errors.length) $('next').innerHTML = '<span>金利が1%上がると、</span><span>' + (varying ? '初回は' : '毎月') + ' <b>' + yen1(Math.round(up.payments[0].payment) - Math.round(first)) + '円</b> 増える。</span>';
     $('k-loan').textContent = manShort(P);
     $('k-interest').textContent = manShort(withPre.totalInterest);
-    $('bar').children[0].style.flex = P + ' 1 0';
-    $('bar').children[1].style.flex = withPre.totalInterest + ' 1 0';
+    V3.bar('bar', [P, withPre.totalInterest]);
     $('k-total').textContent = manShort(withPre.totalPaid);
     $('k-ratio').textContent = (withPre.totalInterest / withPre.totalPaid * 100).toFixed(1) + '%';
     $('k-end').textContent = ymLabel(withPre.months) + '（' + termLabel(withPre.months).replace(/ /g, '') + '）';
@@ -420,8 +419,8 @@
     setText('sum-method', optText($('method')) + '・' + s.y + '年' + s.m + '月');
     setText('sum-rate', state.rates.length ? state.rates.length + ' 回変わる' : '変わらない');
     var rules = [];
-    if (state.rule5) rules.push('5 年ルール');
-    if (state.rule125) rules.push('125% ルール');
+    if (state.rule5) rules.push('5\u00a0年ルール');
+    if (state.rule125) rules.push('125%\u00a0ルール');
     setText('sum-rules', rules.length ? rules.join('・') : 'なし');
     setText('sum-pre', state.prepays.length ? state.prepays.length + ' 回' : 'なし');
   }

@@ -65,7 +65,9 @@ html body h2 { font-size: 26px; line-height: var(--lh-tight); }
 .v3-out { background: var(--field); color: #ffffff; }
 .v3-out:focus { outline: none; }
 .v3-out :is(p, dt) { font-size: 18px; color: #ffffff; }
-.v3-lead span { display: inline-block; }
+.v3-lead > span { display: inline-block; }
+.v3-lead > .v3-cond { display: inline; word-break: keep-all; }
+.v3-lead > .v3-cond + span { font-weight: 700; }   /* 何の額か（戻る見込み・足りない見込み） */
 .v3-num { --k: 1; }
 html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em; white-space: nowrap; margin: 4px 0 24px; }
 .v3-num small { font-size: 0.32em; letter-spacing: 0; margin-left: 0.12em; }
@@ -75,8 +77,17 @@ html .v3-out .v3-num { font-size: calc(clamp(60px, 8.6vw, 132px) * var(--k)); fo
 html .v3-out .v3-next { font-size: 20px; line-height: 1.6; }
 .v3-next span { display: inline-block; }
 .v3-next b { font-size: 1.25em; white-space: nowrap; }
-.v3-bar { display: flex; flex-wrap: wrap; }
-.v3-bar > div { min-height: 92px; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 14px; min-width: max-content; white-space: nowrap; }
+/* 帯の幅は本当の割合（ScreenV3.bar）。字が入らない側は is-out が付き、字を帯の下へ出す */
+.v3-bar { display: flex; position: relative; }
+.v3-bar.is-out { margin-bottom: 40px; }
+.v3-bar > div { min-height: 92px; min-width: 0; display: flex; align-items: flex-end; }
+.v3-bar p { white-space: nowrap; padding: 10px 14px; }
+.v3-out .v3-bar p { color: inherit; }
+.v3-bar :is(span, b) { display: block; }
+.v3-bar .is-out p { position: absolute; top: calc(100% + 6px); left: 0; padding: 0; color: #ffffff; }
+.v3-bar .is-out:last-child p { left: auto; right: 0; }
+.v3-bar .is-out :is(span, b) { display: inline; }
+.v3-bar .is-out b { margin-left: 8px; }
 .v3-bar > div:first-child { background: #ffffff; color: var(--field); }
 .v3-bar > div:last-child { background: #ecece9; background: color-mix(in srgb, var(--field) 30%, #ffffff); color: var(--ink); }
 .v3-bar span { font-size: 15px; font-weight: 700; line-height: 1.4; }
@@ -99,7 +110,7 @@ html .v3-f > label { font-size: 18px; margin: 0; word-break: keep-all; }
 html .v3-v input[type="number"] { width: 148px; height: 56px; font-size: 28px; font-weight: 700; text-align: right; border: 2px solid var(--input-border); border-radius: var(--radius); padding: 0 12px; background: var(--bg); appearance: textfield; }
 html .v3-v.is-yen input[type="number"] { width: 204px; }
 .v3-v input::-webkit-inner-spin-button, .v3-v input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.v3-f > .v3-sub { grid-column: 1 / -1; }
+.v3-f > .v3-sub { grid-column: 1 / -1; margin-top: 8px; }   /* 箱のフォーカスの輪が字に触れない間 */
 .v3-f input[type="range"] { grid-column: 1 / -1; width: 100%; height: var(--tap); margin: 0; accent-color: var(--field-ink); cursor: pointer; }
 
 /* 入力の後ろ: くわしく入れる・そのほかの節。箱で囲まず、行の間の線だけ */
@@ -108,7 +119,7 @@ html .v3-v.is-yen input[type="number"] { width: 204px; }
 html .v3-opt > summary { display: flex; align-items: center; gap: 4px 12px; min-height: 60px; padding: 10px 0; font-size: 18px; line-height: 1.45; color: var(--text); cursor: pointer; list-style: none; }
 .v3-opt > summary::-webkit-details-marker { display: none; }
 html .v3-opt > summary::before { content: none; }
-html .v3-opt > summary .opt-state { flex: none; max-width: 50%; margin-left: auto; font-size: 15px; font-weight: 400; color: var(--muted); text-align: right; }
+html .v3-opt > summary .opt-state { flex: none; max-width: 50%; word-break: keep-all; margin-left: auto; font-size: 15px; font-weight: 400; color: var(--muted); text-align: right; }
 .v3-opt > summary::after { margin-left: auto; }
 .v3-opt > summary .opt-state + *, .v3-opt > summary:has(.opt-state)::after { margin-left: 0; }
 .v3-opt[open] { padding-bottom: 20px; }
@@ -118,8 +129,8 @@ html .v3-opt > summary .opt-state { flex: none; max-width: 50%; margin-left: aut
 .v3-end p + p { margin-top: 4px; }
 .v3-end .is-stale { color: var(--error); }
 
-/* 図の目もりの字を切らない */
-.v3-tool .chart svg { overflow: visible; }
+/* 途中で折らないひとかたまり */
+.v3-nb { white-space: nowrap; }
 
 /* 答えの面が画面の外へ出た間、上端に貼り付く数字 1 行 */
 html .fixed-bar.v3-pin { position: fixed; top: var(--v3-top, 0px); bottom: auto; left: 0; right: 0; z-index: 50; height: 56px; padding: 0; border: 0; background: var(--field); color: #ffffff; }
@@ -160,6 +171,9 @@ html .v3-top .yt-crows a { display: block; padding: 11px 0 10px; border-bottom: 
 /* ほかの道具: 6 つの棚。棚ごとに 3 行と「ほかに N 件」 */
 html .v3-top .yt-layer { font-size: 26px; line-height: 1.35; color: var(--text); margin: 56px 0 32px; padding-bottom: 10px; border-bottom: 4px solid var(--text); }
 .v3-top .yt-shelves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 4vw, 64px); align-items: start; }
+/* 棚は折りたたみ。801px 以上は、閉じた印のままでも中を出す（top.js が open も付ける） */
+.v3-top .yt-fold > summary { list-style: none; cursor: pointer; }
+.v3-top .yt-fold > summary::-webkit-details-marker { display: none; }
 .v3-top h3 { font-size: 20px; line-height: 1.4; padding-bottom: 8px; border-bottom: 1px solid var(--text); }
 .v3-top .yt-more > summary { display: flex; align-items: center; justify-content: space-between; min-height: var(--tap); font-size: 16px; cursor: pointer; list-style: none; }
 .v3-top .yt-more > summary::-webkit-details-marker { display: none; }
@@ -197,10 +211,14 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-tool .v3-first > .v3-out { grid-column: 2; grid-row: 1 / span 60; align-self: stretch; }
   .v3-stick { position: sticky; top: 0; display: flex; flex-direction: column; min-height: calc(100vh - 88px); padding: clamp(20px, 3vw, 44px) var(--gut) 44px clamp(20px, 4vw, 64px); }
   .v3-live { flex: 1; display: flex; flex-direction: column; }
-  .v3-live > :is(.v3-bar, .v3-rows:not(.v3-bar + *)) { margin-top: auto; }
+  .v3-live > .v3-bar { margin-top: auto; }
+  /* 帯の無い面は、内訳を数字のすぐ下に置く（余りは面の下へ） */
+  .v3-live > .v3-rows:not(.v3-bar + *) { margin-top: 20px; }
   .v3-bar + .v3-rows { margin-top: 22px; }
   .v3-rows[open] > summary { display: none; }
   html .fixed-bar.v3-pin { display: none; }
+  .v3-top .yt-fold::details-content { content-visibility: visible; display: block; }
+  .v3-top .yt-fold > summary { pointer-events: none; }
 }
 @media (max-width: 800px) {
   html body { font-size: 16px; }
@@ -210,17 +228,21 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-head :is(.v3-logo, .v3-lang) { padding: 0; }
   /* 道具の頁: h1 は面のいちばん上の行（面と同じ地に続けて塗る） */
   html .v3-tool h1 { background: var(--field); color: #ffffff; font-size: 19px; line-height: 1.45; letter-spacing: 0; padding: 14px var(--gut) 0; }
-  .v3-out { padding: 0 var(--gut) 16px; }
+  .v3-out { padding: 0 var(--gut) 8px; }
   html .v3-out .v3-num { font-size: min(68px, 17.4vw); margin: 0 0 10px; }
   html .v3-out .v3-num[data-len="m"] { font-size: min(52px, 14vw); }
   html .v3-out .v3-num[data-len="l"] { font-size: min(40px, 10.6vw); }
   html .v3-out .v3-num[data-len="t"] { font-size: 44px; line-height: 1.3; }
   html .v3-out .v3-next { font-size: 18px; line-height: 1.5; }
-  .v3-bar { margin-top: 12px; }
-  .v3-bar > div { min-height: 62px; padding: 6px 10px; }
+  .v3-bar { margin-top: 8px; }
+  .v3-bar > div { min-height: 62px; }
+  .v3-bar > :not(.is-out) p { padding: 6px 10px; }
   .v3-bar b { font-size: 18px; }
   .v3-rows { margin-top: 8px; }
+  .v3-rows:not(.v3-bar + *) { margin-top: 22px; }   /* 字体が替わっても、数字のコンマが上の線に触れない */
   .v3-bar + .v3-rows > summary { border-top: 0; }
+  .v3-bar.is-out { margin-bottom: 34px; }
+  .v3-bar.is-out + .v3-rows { margin-top: 0; }
   .v3-in, .v3-rest { padding: 0 var(--gut); }
   .v3-rest:last-child { padding-bottom: 40px; }
   .v3-f { padding: 10px 0; }
@@ -238,6 +260,13 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-now .v3-go { display: none; }
   .v3-idx { columns: 1; }
   .v3-top .yt-shelves, .v3-top .yt-dates { grid-template-columns: minmax(0, 1fr); }
+  html .v3-top .yt-layer { margin: 32px 0 0; }
+  .v3-top .yt-shelves { gap: 0; }
+  .v3-top .yt-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; border-bottom: 1px solid var(--border); }
+  .v3-top .yt-fold > summary h3 { border: 0; padding: 0; }
+  .v3-top .yt-fold > summary::after { content: "＋" / ""; font-size: 18px; font-weight: 700; }
+  .v3-top .yt-fold[open] > summary::after { content: "−" / ""; }
+  .v3-top .yt-fold[open] { padding-bottom: 20px; }
 }
 @media (max-width: 360px) {
   html .v3-now a, html .v3-now a:first-child { grid-template-columns: minmax(0, 1fr); }
@@ -246,6 +275,16 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
 @media (min-width: 801px) and (max-width: 1100px) { .v3-idx { columns: 2; } .v3-top .yt-shelves { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 @media print {
+  /* 紙に要らない物: ボタン（図の上の印は残す）・何も入れていない「くわしく」の中・空の欄 */
+  .v3-tool button:not(.mark), .v3-tool [role="tablist"] { display: none !important; }
+  .v3-opt.is-none > :not(summary) { display: none !important; }
+  .v3-tool :is(.field, .v3-f):has(input:placeholder-shown) { display: none !important; }
+  .v3-tool :is(.field, .v3-f, tr, .chart, .rate-fig), .v3-idx li { break-inside: avoid; }
+  .v3-opt.changes { break-inside: avoid; }
+  .v3-sec > h2 { break-after: avoid; }
+  .v3-end .link-row { display: none; }
+  .v3-top .yt-fold::details-content { content-visibility: visible; display: block; }
+  .v3-top .yt-fold > summary::after, .v3-top .yt-more > summary { content: none; display: none; }
   .v3-opt > summary::after, .v3-opt[open] > summary::after { content: none; }
   .v3-head .yt-search, .v3-lang, .v3-f input[type="range"], .v3-pin, .v3-foot { display: none !important; }
   :root { --bg: #ffffff; --bg-2: #f1f3f5; --card: #ffffff; --text: #14181b; --muted: #4d565d; --border: #cfd5da; --input-border: #6b7782; --field-ink: var(--field); }
@@ -263,6 +302,7 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   .v3-bar > div { min-height: 40pt; }
   .v3-bar > div:first-child { background: #ffffff; color: #14181b; }
   .v3-bar > div:last-child { background: #ececec; border-left: 1px solid #14181b; }
+  .v3-bar .is-out p { color: #14181b; }
   .v3-rows > summary { display: none; }
   .v3-rows::details-content { content-visibility: visible; display: block; }
   .v3-rows :is(dt, dd) { border-top-color: #cfd5da; padding: 3pt 0; }
@@ -273,5 +313,6 @@ html .v3-top .yt-ans { display: block; padding: 11px 0 10px; border-bottom: 1px 
   html .v3-now a, html .v3-now a:first-child { display: flex; align-items: flex-start; background: none; color: #14181b; border-top: 4px solid var(--field); min-height: 0; padding: 6pt 0; }
   .v3-now .v3-n { font-size: 20pt; }
   .v3-idx { columns: 3; }
+  .v3-top .yt-shelves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 16pt; }
   .v3-top :is(.yt-cards, .yt-dates, .yt-first) { padding-left: 0; padding-right: 0; }
 }

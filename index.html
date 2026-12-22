@@ -76,7 +76,7 @@
           <p class="v3-num" id="result-main"><span id="k-monthly">—</span><small>円</small></p>
           <p class="v3-next" id="next"></p>
           <div class="v3-say" id="errors" role="alert" hidden></div>
-          <div class="v3-bar" id="bar"><div><span>借りた額</span><b id="k-loan"></b></div><div><span>利息</span><b id="k-interest">—</b></div></div>
+          <div class="v3-bar" id="bar"><div><p><span>借りた額</span><b id="k-loan"></b></p></div><div><p><span>利息</span><b id="k-interest">—</b></p></div></div>
           <details class="v3-rows" id="rows">
             <summary>内訳</summary>
             <dl><dt>総返済額</dt><dd id="k-total">—</dd><dt>利息の割合</dt><dd id="k-ratio">—</dd><dt>完済</dt><dd id="k-end">—</dd></dl>
@@ -144,7 +144,7 @@
         <div class="btn-row">
           <button type="button" class="btn" id="add-rate">＋ 金利が変わる時期を足す</button>
         </div>
-        <p class="small">上昇シナリオを一発で入れる（足した行は置き換わります）：</p>
+        <p class="small no-print">上昇シナリオを一発で入れる（足した行は置き換わります）：</p>
         <div class="btn-row" id="presets">
           <button type="button" class="btn" data-preset="yearly">毎年 +0.1%（10 年間）</button>
           <button type="button" class="btn" data-preset="y5">5 年後に +1%</button>
@@ -337,7 +337,7 @@
     <div class="v3-end">
       <p>この計算は目安です。実際の返済額は借入先の金融機関が決めます。借入や投資の助言ではありません。</p>
       <p class="small" id="asof">一般的な返済ルールで計算（<span id="asof-date"></span>時点）</p>
-      <p class="link-row"><a href="./guide.html">使い方・期間短縮と返済額軽減の違い・5 年ルールと 125% ルール・よくある質問</a></p>
+      <p class="link-row"><a href="./guide.html"><span>使い方・期間短縮と返済額軽減の違い・<span class="v3-nb">5 年ルール</span>と <span class="v3-nb">125% ルール</span>・よくある質問</span></a></p>
       <p class="link-row" id="to-nenmatsu"><a href="../seido-keisan/nenmatsu/">年末調整の計算（ローン控除の証明書の金額を入力）</a></p>
       <p class="link-row"><a href="./kinri/">金利の今と昔（国債の金利と物価の前年比の推移）</a></p>
     </div>
