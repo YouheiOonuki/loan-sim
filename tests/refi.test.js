@@ -75,12 +75,12 @@ test('今の値: 始まる前は借入額のまま、途中なら先月までの
   assert.equal(R.current(C, Object.assign({}, input, { principal: 0 }), 0), null);
 });
 
-test('main.js の normalize: 借り換えの欄は知っているキーの文字か数だけを受け取る', () => {
+test('main.js の normalize: 借り換え・控除の欄は知っているキーの文字か数だけを受け取る', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'main.js'), 'utf8').replace(/\r\n/g, '\n');
-  const m = /    var refi = d\.refi[\s\S]*?slice\(0, 20\); \}\);\n/.exec(src);
+  const m = /    \['refi', 'kojo'\]\.forEach[\s\S]*?\n    \}\);\n/.exec(src);
   assert.ok(m);
   const base = { bal: '', y: '', m: '', rate: '', newRate: '', cost: 0 };
-  const run = (refi) => new Function('d', 'defaults', m[0] + 'return d.refi;')({ refi }, () => ({ refi: Object.assign({}, base) }));
-  assert.deepEqual(run('x'), base);
-  assert.deepEqual(run({ bal: 2600, newRate: '1.0', cost: { a: 1 }, extra: 1 }), Object.assign({}, base, { bal: '2600', newRate: '1.0' }));
+  const run = (refi) => new Function('d', 'defaults', m[0] + 'return d;')({ refi, kojo: { year: 2024, kind: null } }, () => ({ refi: Object.assign({}, base), kojo: { year: '', kind: '', house: '' } }));
+  assert.deepEqual(run('x'), { refi: base, kojo: { year: '2024', kind: '', house: '' } });
+  assert.deepEqual(run({ bal: 2600, newRate: '1.0', cost: { a: 1 }, extra: 1 }).refi, Object.assign({}, base, { bal: '2600', newRate: '1.0' }));
 });

@@ -46,7 +46,7 @@
         "name": "ボーナス返済や住宅ローン控除は計算できますか？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "今はできません。"
+          "text": "ボーナス返済は計算できません。住宅ローン控除は、入居の年を選ぶと、繰上返済で減る控除の額が出ます。"
         }
       }
     ]
@@ -88,7 +88,7 @@
         <ol>
           <li><strong>借入条件</strong>：物件価格・頭金・諸費用から借入額を出すか、借入額を直接入れます。返済期間・返済方式・返済開始の年月を選びます。</li>
           <li><strong>金利</strong>：当初の金利を入れ、上がる（下がる）時期を「◯年目◯か月目から◯%」の行で足します。「毎年 +0.1%」「5 年後に +1%」などのボタンで上昇シナリオを一度に入れることもできます。固定期間選択型で固定期間が終わった後の金利も、同じように行で表せます。</li>
-          <li><strong>繰上返済</strong>：「◯年目◯か月目に◯万円、期間短縮／返済額軽減」の行を、何回でも足せます。手数料がかかる場合は 1 回あたりの金額を入れます。</li>
+          <li><strong>繰上返済</strong>：「◯年目◯か月目に◯万円、期間短縮／返済額軽減」の行を、何回でも足せます。手数料がかかる場合は 1 回あたりの金額を入れます。住宅ローン控除を受けている人は、入居の年と住宅の種類を選ぶと、減る控除の額が「繰上返済の効果」に並びます。</li>
           <li><strong>結果</strong>：毎月の返済額・総返済額・利息の総額・完済の年月が、入力するたびに自動で計算されます。繰上返済を入れると「なし」との差が出ます。</li>
           <li><strong>借り換え・固定への変更</strong>：替えた後の金利と掛かる費用を入れると、毎月の返済額と総返済額の差、費用を取り戻すまでの月数が出ます。今の残高・残りの年数・金利は借入条件から入り、直せます。</li>
           <li><strong>比べる</strong>：名前を付けて保存し（最大 10 件）、チェックを入れた条件を今の条件と並べて比べられます。「リンクをコピー」で条件を人に送ることもできます。</li>
@@ -158,22 +158,27 @@
         <li>繰上返済は、その月の返済のあとに元金へ充てます。</li>
       </ul>
       <details>
-        <summary>金利が変わったとき・繰上返済のあと・借り換え・端数</summary>
+        <summary>金利が変わったとき・繰上返済のあと・借り換え・住宅ローン控除・端数</summary>
         <ul>
           <li>金利が変わったとき：ルールを使わない場合は、その月の残高と残りの回数で返済額を計算し直します。5 年ルールを使う場合は 5 年ごとにだけ計算し直し、125% ルールを使う場合は前回の 1.25 倍までに抑えます。</li>
           <li>繰上返済のあと：期間短縮は返済額をそのままにして残りの回数を計算し直し（最後の回は端数）、返済額軽減は残りの回数をそのままにして返済額を計算し直します。</li>
           <li>借り換え・固定への変更：残りの年数と返済方式は同じまま、金利だけを替えて計算します。総返済額の差には費用を足し、費用を取り戻すまでの月数は、減った返済額の累計が費用に届く回です。どちらの金利も最後まで変わらない形です。</li>
+          <li>住宅ローン控除：年末残高 × 控除率（区分ごとの控除限度額まで、100 円未満切り捨て）を、最初の繰上返済の年から控除の終わりの年まで足し、繰上返済の「なし」と「あり」を比べます。本人の税額から引き切れない年は、減る額もこれより小さくなります。物件価格を入れた時は、年末残高が物件価格より多い分を数えません。2019年10月からの 13 年の特例の 11〜13 年目は、年末残高 × 1% と、建物の価格（消費税を除く）× 2% ÷ 3 の少ないほうです。</li>
+          <li>控除と 10 年：最初の返済の月から最後の返済の月までが 10 年を切ると、切った年分から控除を 0 にします。返済開始の年月が入居の翌年以後の時は、最初の返済を入居の年の 1 月〜12 月のどこかとして数えます。</li>
+          <li>子育て世帯などの上乗せ：40 歳未満で配偶者のある人、40 歳以上で 40 歳未満の配偶者のある人、19 歳未満の扶養親族のある人の区分です。2026年以後の入居で床面積が 40㎡ 以上 50㎡ 未満の住宅は対象外です。</li>
           <li>端数：金融機関ごとの端数の処理（切り捨てなど）とは異なるため、数円〜数百円ずれることがあります。</li>
         </ul>
       </details>
       </details>
 
       <h3 id="basis">根拠と確認日</h3>
-      <p>根拠: 知るぽると・住宅金融支援機構・全国銀行協会・金融機関の説明（制度の値は使いません）。最終確認日 <time datetime="" id="checked"></time>。</p>
+      <p>根拠: 知るぽると・住宅金融支援機構・全国銀行協会・金融機関の説明、住宅ローン控除は国税庁と租税特別措置法。最終確認日 <time datetime="" id="checked"></time>。</p>
       <details>
         <summary>出典の一覧</summary>
         <p>5 年ルール・125% ルール・未払利息の扱いは、次の説明に合わせています。</p>
         <ul id="sources"></ul>
+        <p>住宅ローン控除の率・年数・控除限度額と 10 年の決まりは、次のページの値です。</p>
+        <ul id="kojo-calc-sources"></ul>
         <p class="small">金融機関の商品や説明は変わることがあります。最終的な返済額や条件は、借入先の金融機関にご確認ください。</p>
       </details>
     </article>
@@ -186,7 +191,7 @@
         <dt>銀行のシミュレーションと数円〜数百円ずれるのはなぜですか？</dt>
         <dd>このツールは内部を小数のまま計算し、表示で円未満を四捨五入します。金融機関は円未満切り捨てなど、端数の処理が異なります。</dd>
         <dt>ボーナス返済や住宅ローン控除は計算できますか？</dt>
-        <dd>今はできません。
+        <dd>ボーナス返済は計算できません。住宅ローン控除は、入居の年を選ぶと、繰上返済で減る控除の額が出ます。
           <details>
             <summary>住宅ローン控除の 1 年目の確定申告と、添える書類</summary>
             <p>控除を受ける最初の年分は、確定申告書に書類を添えて税務署に出します。給与所得者は、2 年目以後の年分は年末調整で受けられます。</p>
@@ -230,6 +235,7 @@
 
       <h3 id="changelog">更新履歴</h3>
       <ul>
+        <li><time datetime="2026-12-22">2026年12月22日</time> 繰上返済で減る住宅ローン控除の額を足しました</li>
         <li><time datetime="2026-12-22">2026年12月22日</time> 借り換え・固定への変更と比べられるようにしました</li>
         <li><time datetime="2026-12-22">2026年12月22日</time> 繰上返済の効果の表を、狭い画面で差まで読める形にしました</li>
       </ul>
@@ -271,15 +277,18 @@
         li.appendChild(a); li.appendChild(document.createTextNode('：' + x.note));
         ul.appendChild(li);
       });
-      var kd = K.KOJO.CHECKED.split('-'), ku = document.getElementById('kojo-sources');
-      K.KOJO.SOURCES.forEach(function (x) {
-        var li = document.createElement('li'), a = document.createElement('a');
-        a.href = x.url; a.rel = 'noopener'; a.target = '_blank'; a.textContent = x.publisher + '「' + x.label + '」';
-        li.appendChild(a); ku.appendChild(li);
+      var kd = K.KOJO.CHECKED.split('-');
+      [['kojo-sources', K.KOJO.SOURCES], ['kojo-calc-sources', K.KOJO.SOURCES.concat(K.KOJO.CALC_SOURCES)]].forEach(function (o) {
+        var ku = document.getElementById(o[0]);
+        o[1].forEach(function (x) {
+          var li = document.createElement('li'), a = document.createElement('a');
+          a.href = x.url; a.rel = 'noopener'; a.target = '_blank'; a.textContent = x.publisher + '「' + x.label + '」';
+          li.appendChild(a); ku.appendChild(li);
+        });
+        var kl = document.createElement('li');
+        kl.appendChild(document.createTextNode('確認日 ' + kd[0] + '年' + (+kd[1]) + '月' + (+kd[2]) + '日'));
+        ku.appendChild(kl);
       });
-      var kl = document.createElement('li');
-      kl.appendChild(document.createTextNode('確認日 ' + kd[0] + '年' + (+kd[1]) + '月' + (+kd[2]) + '日'));
-      ku.appendChild(kl);
       var d = K.CHECKED.split('-'), t = document.getElementById('checked');
       t.dateTime = K.CHECKED; t.textContent = d[0] + '年' + (+d[1]) + '月' + (+d[2]) + '日';
     })();

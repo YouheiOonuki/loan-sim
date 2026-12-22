@@ -9,6 +9,7 @@
   var K = window.Constants;
   var Geom = window.ChartGeom;
   var Refi = window.Refi;
+  var Kojo = window.Kojo;
   var MAN = 10000;
 
   // --- ブラウザへの保存（README「ツールを追加するとき」12） ---
@@ -52,6 +53,8 @@
       prepays: [], fee: 0,
       // 今の残高・残り・金利の空は「上の借入条件から出した値を使う」
       refi: { bal: '', y: '', m: '', rate: '', newRate: '', cost: 0 },
+      // 入居の年の空は「受けていない」、区分の空は「その年の 1 つ目」
+      kojo: { year: '', kind: '', house: '' },
     };
   }
   // 共有リンクや古い保存データを、今の形にそろえる
@@ -66,9 +69,11 @@
     d.prepays = d.prepays.slice(0, 60).map(function (p) {
       return { y: +p.y || 1, m: +p.m || 1, amount: +p.amount || 0, type: p.type === 'reduce' ? 'reduce' : 'shorten' };
     });
-    var refi = d.refi && typeof d.refi === 'object' ? d.refi : {};
-    d.refi = defaults().refi;
-    Object.keys(d.refi).forEach(function (k) { if (['string', 'number'].indexOf(typeof refi[k]) >= 0) d.refi[k] = String(refi[k]).slice(0, 20); });
+    ['refi', 'kojo'].forEach(function (g) {
+      var v = d[g] && typeof d[g] === 'object' ? d[g] : {};
+      d[g] = defaults()[g];
+      Object.keys(d[g]).forEach(function (k) { if (['string', 'number'].indexOf(typeof v[k]) >= 0) d[g][k] = String(v[k]).slice(0, 20); });
+    });
     if (!/^\d{4}-\d{2}$/.test(d.start)) d.start = nextMonth();
     return d;
   }
@@ -137,6 +142,7 @@
     $('rule125').checked = !!state.rule125;
     document.querySelectorAll('input[name="mode"]').forEach(function (r) { r.checked = r.value === state.mode; });
     Object.keys(REFI).forEach(function (id) { $(id).value = state.refi[REFI[id]]; });
+    fillKojo();
     renderRateRows();
     renderPreRows();
     syncVisibility();
@@ -154,6 +160,32 @@
   simple.forEach(function (k) {
     $(k).addEventListener('input', function (e) { state[k] = e.target.value; schedule(); });
   });
+  // --- 住宅ローン控除の欄。選べる入居の年と区分は constants.js の表に在る物だけ ---
+  (function () {
+    var t = K.KOJO.TABLE;
+    var from = Math.min.apply(null, t.map(function (x) { return x.from; })), to = Math.max.apply(null, t.map(function (x) { return x.to; }));
+    for (var y = from; y <= to; y++) $('kojo-year').add(new Option(y + '年', y));
+  })();
+  function kojoRow() {
+    var list = Kojo.kinds(K.KOJO.TABLE, num(state.kojo.year));
+    return list.filter(function (x) { return x.id === state.kojo.kind; })[0] || list[0] || null;
+  }
+  function fillKojo() {
+    var row = kojoRow(), sel = $('kojo-kind'), group = null;
+    $('kojo-year').value = row ? state.kojo.year : '';
+    sel.textContent = '';
+    Kojo.kinds(K.KOJO.TABLE, num(state.kojo.year)).forEach(function (x) {
+      if (!group || group.label !== x.group) { group = document.createElement('optgroup'); group.label = x.group; sel.appendChild(group); }
+      group.appendChild(new Option(x.label + '：' + x.years + ' 年・' + (x.max * 1000 / x.permille / MAN).toLocaleString('ja-JP') + ' 万円', x.id));
+    });
+    if (row) sel.value = row.id;
+    $('kojo-house').value = state.kojo.house;
+    $('kojo-kind-field').hidden = !row;
+    $('kojo-house-field').hidden = !row || !row.lateCap;
+  }
+  $('kojo-year').addEventListener('change', function (e) { state.kojo.year = e.target.value; fillKojo(); schedule(); });
+  $('kojo-kind').addEventListener('change', function (e) { state.kojo.kind = e.target.value; fillKojo(); schedule(); });
+  $('kojo-house').addEventListener('input', function (e) { state.kojo.house = e.target.value; schedule(); });
   // 借り換えの欄。年と か月は 1 組で、年が空なら 2 つとも「上の条件から」に戻す
   Object.keys(REFI).forEach(function (id) {
     $(id).addEventListener('input', function () {
@@ -383,17 +415,43 @@
   function renderEffect(none, withPre, hasPre) {
     $('effect').hidden = !hasPre;
     if (!hasPre) return;
+    var kojo = kojoEffect();
     var rows = [
       ['利息の総額', man(none.totalInterest), man(withPre.totalInterest), diffMan(withPre.totalInterest - none.totalInterest)],
+    ].concat(kojo ? [kojo] : [], [
       ['総返済額<small>（手数料込み）</small>', man(none.totalPaid), man(withPre.totalPaid), diffMan(withPre.totalPaid - none.totalPaid)],
       ['完済', ymLabel(none.months), ymLabel(withPre.months), withPre.months === none.months ? '同じ' : (none.months - withPre.months) + ' か月早い'],
       ['毎月の返済額<small>（最後の通常回）</small>', yen(none.payments[none.payments.length - 1].payment), yen(withPre.payments[withPre.payments.length - 1].payment), ''],
       ['繰上返済の合計', '—', man(withPre.totalPrepay), ''],
-    ];
+    ]);
     $('effect-body').innerHTML = rows.map(function (r) {
       return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td><td>' + r[2] + '</td><td class="diff">' + r[3] + '</td></tr>';
     }).join('');
   }
+  // 繰上返済で減る住宅ローン控除（kojo.js）の行。受けていない・対象外なら null
+  function kojoEffect() {
+    var row = kojoRow(), s = startYM(), warn = '', cells = null;
+    if (row && row.lateCap && !(num(state.kojo.house) > 0)) {
+      cells = ['住宅ローン控除<small>（建物の価格を入れると出ます）</small>', '—', '—', ''];
+    } else if (row) {
+      var r = Kojo.loss(Calc, toInput(state, true), {
+        row: row, year: num(state.kojo.year), startYear: s.y, startMonth: s.m,
+        price: state.mode === 'purchase' ? num(state.price) * MAN : 0, house: num(state.kojo.house) * MAN,
+      });
+      if (r.short) warn = '返済の期間が 10 年に満たないローンは、住宅ローン控除の対象になりません。';
+      else if (r.from > r.to) cells = ['住宅ローン控除<small>（' + r.to + '年分で終わり）</small>', '—', '—', '±0'];
+      else {
+        cells = ['住宅ローン控除<small>（' + (r.from < r.to ? r.from + '〜' : '') + r.to + '年分' + (r.from < r.to ? 'の合計' : '') + '）</small>', man(r.none), man(r.withPre), diffMan(r.withPre - r.none)];
+        if (r.lostFrom) warn = '繰上返済で、最初の返済から完済までが 10 年を切ります。' + r.lostFrom + '年分から、住宅ローン控除は受けられません。';
+        else if (r.maybe) warn = '最初の返済の月によっては、完済までが 10 年を切り、住宅ローン控除を受けられなくなります。';
+      }
+    }
+    $('kojo-warn').hidden = !warn;
+    $('kojo-warn').textContent = warn;
+    $('kojo-note').hidden = !cells;
+    return cells;
+  }
+
   // --- 借り換え・固定への変更（refi.js）。触っていない欄は、上の借入条件から出した今の値を入れておく ---
   function renderRefi() {
     var s = startYM(), t = new Date(), f = state.refi;

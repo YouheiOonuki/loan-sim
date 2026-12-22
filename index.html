@@ -181,6 +181,18 @@
           <label for="fee">繰上返済 1 回あたりの手数料（円）</label>
           <input type="number" id="fee" inputmode="numeric" min="0" step="1000">
         </div>
+        <div class="field">
+          <label for="kojo-year">住宅ローン控除: 入居の年</label>
+          <select id="kojo-year"><option value="">受けていない</option></select>
+        </div>
+        <div class="field" id="kojo-kind-field" hidden>
+          <label for="kojo-kind">住宅の種類（控除の年数・借入の上限）</label>
+          <select id="kojo-kind"></select>
+        </div>
+        <div class="field" id="kojo-house-field" hidden>
+          <label for="kojo-house">建物の価格（消費税を除く・万円）</label>
+          <input type="number" id="kojo-house" inputmode="decimal" min="0" step="10">
+        </div>
       </details>
     </div>
 
@@ -193,6 +205,8 @@
           <tbody id="effect-body"></tbody>
         </table>
       </div>
+      <div id="kojo-warn" class="msg notice" hidden></div>
+      <p class="small" id="kojo-note" hidden>控除は本人の税額に収まる時の額。</p>
     </section>
 
     <!-- 借り換え・固定への変更。今の 3 つの欄は、上の借入条件から出した値で始まる -->
@@ -333,6 +347,7 @@
   <script src="./constants.js"></script>
   <script src="./calc.js"></script>
   <script src="./refi.js"></script>
+  <script src="./kojo.js"></script>
   <script src="./chart-geom.js"></script>
   <script src="./rate-line.js"></script>
   <script src="./screen-parts.js"></script>
