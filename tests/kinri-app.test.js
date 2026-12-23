@@ -1,4 +1,4 @@
-// 金利の今と昔の画面（K245、Q-806）: 年を入れた時に出す物（D645・D627）、字の形、外の口・評価の語が無いこと
+// 国債金利と物価の推移の画面（K245、Q-806）: 年を入れた時に出す物（D645・D627）、字の形、外の口・評価の語が無いこと
 // 値は repo の写し（kinri/data/*.json）から読む。期待する値も写しから引き、字に直書きしない
 const test = require('node:test');
 const assert = require('node:assert/strict');

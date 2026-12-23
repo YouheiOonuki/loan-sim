@@ -1,4 +1,4 @@
-// 金利の今と昔（K245、Q-805・Q-840）: repo に持つ月末の値の写し（kinri/data/*.json）と、写しを作る道具（tools/kinri-data.js）の読む所
+// 国債金利と物価の推移（K245、Q-805・Q-840）: repo に持つ月末の値の写し（kinri/data/*.json）と、写しを作る道具（tools/kinri-data.js）の読む所
 // 写しのテストは、道具が書いた実の JSON を読む（外の口には何も送らない）。道具の読む所のテストの値は作った物（形だけ）
 const test = require('node:test');
 const assert = require('node:assert/strict');

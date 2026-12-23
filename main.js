@@ -294,7 +294,7 @@
       div.appendChild(document.createTextNode('%'));
       var at = document.createElement('span'); at.className = 'at'; at.dataset.kind = 'rate'; at.dataset.i = i;
       div.appendChild(at);
-      div.appendChild(removeButton('金利 ' + (i + 1) + ' 行目を消す', function () { state.rates.splice(i, 1); renderRateRows(); schedule(); }));
+      div.appendChild(removeButton('金利 ' + (i + 1) + ' 行目を削除', function () { state.rates.splice(i, 1); renderRateRows(); schedule(); }));
       box.appendChild(div);
     });
   }
@@ -327,7 +327,7 @@
       div.appendChild(sel);
       var at = document.createElement('span'); at.className = 'at'; at.dataset.kind = 'pre'; at.dataset.i = i;
       div.appendChild(at);
-      div.appendChild(removeButton('繰上返済 ' + (i + 1) + ' 行目を消す', function () { state.prepays.splice(i, 1); renderPreRows(); schedule(); }));
+      div.appendChild(removeButton('繰上返済 ' + (i + 1) + ' 行目を削除', function () { state.prepays.splice(i, 1); renderPreRows(); schedule(); }));
       box.appendChild(div);
     });
   }
@@ -550,7 +550,7 @@
     ];
     $('refi-body').innerHTML = rows.map(function (x) {
       return '<tr><th scope="row">' + x[0] + '</th><td>' + x[1] + '</td><td>' + x[2] + '</td><td class="diff">' + x[3] + '</td></tr>';
-    }).join('') + (r.payback === 0 ? '' : '<tr><th scope="row">費用を取り戻すまで</th><td colspan="3" class="diff">' +
+    }).join('') + (r.payback === 0 ? '' : '<tr><th scope="row">費用の回収期間</th><td colspan="3" class="diff">' +
       (r.payback === null ? '残りの期間では取り戻せない' : r.payback + ' か月' + (r.payback >= 12 ? '（' + termLabel(r.payback) + '）' : '')) + '</td></tr>');
   }
   function diffYen(v) {
@@ -839,7 +839,7 @@
   }
   $('scn-save').addEventListener('click', function () {
     var name = $('scn-name').value.trim() || ('条件 ' + (scenarios.length + 1));
-    if (scenarios.length >= MAX_SCN) { $('scn-msg').textContent = '保存できるのは ' + MAX_SCN + ' 件までです。いらないものを消してください。'; return; }
+    if (scenarios.length >= MAX_SCN) { $('scn-msg').textContent = '保存できるのは ' + MAX_SCN + ' 件までです。不要なものを削除してください。'; return; }
     var id = Date.now().toString(36);
     scenarios.push({ id: id, name: name, state: JSON.parse(JSON.stringify(state)) });
     compareIds[id] = true;
@@ -863,7 +863,7 @@
         state = normalize(sc.state); ex = {}; fromShare = false; fillForm(); update();
         $('scn-msg').textContent = '「' + sc.name + '」を読み込みました。';
       });
-      var del = removeButton('「' + sc.name + '」を消す', function () {
+      var del = removeButton('「' + sc.name + '」を削除', function () {
         scenarios.splice(i, 1); delete compareIds[sc.id]; saveScenarios(); renderScenarios(); renderCompare();
       });
       li.appendChild(cb); li.appendChild(lb); li.appendChild(load); li.appendChild(del);
