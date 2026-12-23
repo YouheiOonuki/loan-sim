@@ -62,17 +62,27 @@
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./skin-v3.css">
 </head>
 <body>
 
-  <header class="app-header">
-    <h1>住宅ローン 返済シミュレーターの使い方</h1>
-    <p class="subtitle">使い方・計算の根拠・よくある質問・ご利用上の注意</p>
+  <header class="v3-head">
+    <a class="v3-logo" href="../">yorozu-craft</a>
+    <div class="yt-search" role="search" data-base="/" data-lazy>
+      <label for="yt-q" class="visually-hidden">何に困っていますか</label>
+      <div class="yt-row"><input id="yt-q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="yt-q-list" autocomplete="off" enterkeyhint="go" placeholder="親の医療費が高い、年末調整"><button type="button" class="yt-go">探す</button></div>
+      <ul id="yt-q-list" role="listbox" aria-label="道具の候補" hidden></ul>
+      <p class="yt-status visually-hidden" aria-live="polite"></p>
+      <p class="yt-empty" hidden>見つかりません。<a href="/all/">すべての道具を見る</a></p>
+    </div>
   </header>
 
-  <main class="app-main">
+  <main class="v3-read">
 
-    <p class="card" style="text-align:center"><a href="./">▶ シミュレーターを使う</a></p>
+    <h1>住宅ローン 返済シミュレーターの使い方</h1>
+
+    <p class="card"><a href="./">シミュレーターを使う</a></p>
+    <p class="subtitle">使い方・計算の根拠・よくある質問・ご利用上の注意</p>
 
     <article class="card content" id="howto">
       <h2>使い方</h2>
@@ -107,7 +117,7 @@
       </ul>
       <h3>例：3,000 万円・35 年・金利 1.0%・元利均等、5 年目の終わりに 300 万円</h3>
       <div class="table-wrap" tabindex="0">
-        <table class="tbl">
+        <table class="tbl fit">
           <thead><tr><td></td><th scope="col">繰上返済なし</th><th scope="col">期間短縮</th><th scope="col">返済額軽減</th></tr></thead>
           <tbody>
             <tr><th scope="row">毎月の返済額</th><td>84,686 円</td><td>84,686 円</td><td>75,037 円<br><small>（6 年目から）</small></td></tr>
@@ -193,7 +203,7 @@
         <dt>ボーナス返済や住宅ローン控除は計算できますか？</dt>
         <dd>ボーナス返済は計算できません。住宅ローン控除は、入居の年を選ぶと、繰上返済で減る控除の額が出ます。
           <details>
-            <summary>住宅ローン控除の 1 年目の確定申告と、添える書類</summary>
+            <summary><span>住宅ローン控除の 1 年目の<span class="v3-nb">確定申告と、</span><span class="v3-nb">添える書類</span></span></summary>
             <p>控除を受ける最初の年分は、確定申告書に書類を添えて税務署に出します。給与所得者は、2 年目以後の年分は年末調整で受けられます。</p>
             <p>住宅の新築等（No.1211-1）で確定申告書に添える、共通の書類：</p>
             <ul>
@@ -254,7 +264,7 @@
 
   </main>
 
-  <footer class="app-footer">
+  <footer class="v3-foot">
     <nav class="footer-nav" aria-label="フッターナビゲーション">
       <ul>
         <li><a href="../">yorozu-craft トップ</a></li>
@@ -294,6 +304,7 @@
       t.dateTime = K.CHECKED; t.textContent = d[0] + '年' + (+d[1]) + '月' + (+d[2]) + '日';
     })();
   </script>
+  <script src="./screen-v3.js"></script>
   <!-- Cloudflare Web Analytics（Cookie を使わないアクセス解析） --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "b79bf821e1fd4b6683866d493b1de426"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
