@@ -142,7 +142,7 @@
         <summary>金利が途中で変わる <span class="opt-state" id="sum-rate">変わらない</span></summary>
         <div id="rate-rows" class="rows"></div>
         <div class="btn-row">
-          <button type="button" class="btn" id="add-rate">＋ 金利が変わる時期を足す</button>
+          <button type="button" class="btn" id="add-rate">＋ 金利が変わる時期を追加</button>
         </div>
         <p class="small no-print">上昇シナリオを一発で入れる（足した行は置き換わります）：</p>
         <div class="btn-row" id="presets">
@@ -157,7 +157,7 @@
         <summary>繰上返済 <span class="opt-state" id="sum-pre">なし</span></summary>
         <div id="pre-rows" class="rows"></div>
         <div class="btn-row">
-          <button type="button" class="btn" id="add-pre">＋ 繰上返済を足す</button>
+          <button type="button" class="btn" id="add-pre">＋ 繰上返済を追加</button>
         </div>
         <div class="field">
           <label for="fee">繰上返済 1 回あたりの手数料（円）</label>
@@ -229,7 +229,7 @@
             <input type="number" id="refi-new" inputmode="decimal" min="0" max="20" step="0.01">
           </div>
           <div class="field">
-            <label for="refi-cost">掛かる費用（万円）</label>
+            <label for="refi-cost">諸費用（万円）</label>
             <input type="number" id="refi-cost" inputmode="decimal" min="0" step="1">
           </div>
         </div>
@@ -312,10 +312,10 @@
         </table>
       </div>
       <div class="btn-row">
-        <button type="button" class="btn" id="share">今の条件を開くリンクをコピー</button>
+        <button type="button" class="btn" id="share">この結果のリンクをコピー</button>
         <button type="button" class="btn" id="backup-export">ファイルに書き出す</button>
         <button type="button" class="btn" id="backup-import">ファイルから読み込む</button>
-        <button type="button" class="btn" data-reset-storage="loan-sim_">保存した内容をすべて消す（初期状態に戻す）</button>
+        <button type="button" class="btn" data-reset-storage="loan-sim_">保存したデータをすべて削除（初期状態に戻す）</button>
         <input type="file" id="backup-file" accept=".json,application/json" hidden>
       </div>
       <p id="share-msg" class="small" aria-live="polite"></p>
@@ -344,7 +344,7 @@
       <p class="small" id="asof">一般的な返済ルールで計算（<span id="asof-date"></span>時点）</p>
       <p class="link-row"><a href="./guide.html"><span>使い方・期間短縮と返済額軽減の違い・<span class="v3-nb">5 年ルール</span>と <span class="v3-nb">125% ルール</span>・よくある質問</span></a></p>
       <p class="link-row" id="to-nenmatsu"><a href="../seido-keisan/nenmatsu/">年末調整の計算（ローン控除の証明書の金額を入力）</a></p>
-      <p class="link-row"><a href="./kinri/">金利の今と昔（国債の金利と物価の前年比の推移）</a></p>
+      <p class="link-row"><a href="./kinri/">国債金利と物価の推移</a></p>
     </div>
     </div>
 
@@ -356,7 +356,7 @@
         <li><a href="../">yorozu-craft トップ</a></li>
         <li><a href="./" aria-current="page">住宅ローン 返済</a></li>
         <li><a href="./guide.html">使い方・よくある質問</a></li>
-        <li><a href="./kinri/">金利の今と昔</a></li>
+        <li><a href="./kinri/">国債金利と物価の推移</a></li>
         <li><a href="../about.html">運営者情報</a></li>
         <li><a href="../privacy-policy.html">プライバシーポリシー</a></li>
       </ul>

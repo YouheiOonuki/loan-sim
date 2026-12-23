@@ -22,7 +22,7 @@
 
   /**
    * 残りの回数と返済方式は同じまま、金利だけを替えた時との差
-   * v = { balance: 今の残高, months: 残りの回数, method, rate: 今の金利, newRate: 替えた後の金利, cost: 掛かる費用 }
+   * v = { balance: 今の残高, months: 残りの回数, method, rate: 今の金利, newRate: 替えた後の金利, cost: 諸費用 }
    * payback は、減った返済額の累計が費用に届く回（1 始まり。費用が 0 なら 0、残りの期間で届かなければ null）
    */
   function compare(Calc, v) {

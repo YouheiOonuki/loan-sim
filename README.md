@@ -14,7 +14,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 - 繰上返済（期間短縮／返済額軽減）を何回でも足せる。1 回あたりの手数料
 - 結果：毎月の返済額と推移、総返済額、利息の総額、完済年月。繰上返済なしとの比較
 - 住宅ローン控除：入居の年（2017〜2030 年）と住宅の種類を選ぶと、繰上返済で減る控除の額を、減る利息と同じ表に出す。完済までが 10 年を切る時は、受けられなくなる年を出す。返済開始の年月も入居の年の隣で替えられ、年が違う時は、どの残高から控除を出しているかを出す
-- 借り換え・固定への変更：今の残高・残りの年数・金利（借入条件から出した値で始まり、直せる）と、替えた後の金利・費用から、毎月と総返済額（費用込み）の差、費用を取り戻すまでの月数
+- 借り換え・固定への変更：今の残高・残りの年数・金利（借入条件から出した値で始まり、直せる）と、替えた後の金利・費用から、毎月と総返済額（費用込み）の差、費用の回収にかかる月数
 - 残高の推移グラフ（SVG・ライブラリなし）、年ごとの返済表、毎月の返済表の CSV
 - グラフの線の上に繰上返済の行ごとの印。左右に引く（← → で 1 か月、Shift で 12 か月）と、その行の時期が変わり、結果がその場で変わる。動かせる範囲は返済の始めの月から、その行が無いときの完済の月まで
 - 条件を名前を付けて保存（最大 10 件、localStorage の `loan-sim_scenarios`）し、並べて比較
@@ -35,7 +35,7 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | 時期 | 確認すること | 直す場所 |
 |------|------------|---------|
 | 年 1 回（画面に注意が出る前。`STALE_MONTHS` = 12 か月） | 出典のページがあるか、5 年ルール・125% ルール・未払利息の一般的な説明が変わっていないか | `constants.js` の `SOURCES`・`CHECKED` |
-| 月 1 回（`jgbcm_all.csv` は前の月の末までを持つ） | 金利の今と昔の写しを作り直す: `node tools/kinri-data.js` → `node --test tests/*.test.js` が通ったら commit（CSV は保存しない）。物価だけは `node tools/kinri-data.js cpi`（金利の側は取りに行かない） | `kinri/data/*.json`（道具が書く） |
+| 月 1 回（`jgbcm_all.csv` は前の月の末までを持つ） | 国債金利と物価の推移の写しを作り直す: `node tools/kinri-data.js` → `node --test tests/*.test.js` が通ったら commit（CSV は保存しない）。物価だけは `node tools/kinri-data.js cpi`（金利の側は取りに行かない） | `kinri/data/*.json`（道具が書く） |
 | 年 1 回（税制改正の後、タックスアンサー No.1211-1〜1211-4 が新しい法令の時点になったら） | 入居の年 × 住宅の区分ごとの控除期間・率・控除限度額、10 年の決まり（No.1225） | `constants.js` の `KOJO.TABLE`・`KOJO.CHECKED` と `tests/kojo.test.js` の表 |
 
 値や計算を直したら、`guide.html` の「更新履歴」に日付と内容を 1 行足す。
@@ -62,14 +62,14 @@ yorozu-craft のツールの1つです（共通ルールは [youheioonuki.github
 | `tests/calc.test.js` | 計算のテスト（`node --test tests/*.test.js`。`.github/workflows/test.yml` で push・PR のたびに自動実行） |
 | `tests/chart-geom.test.js` | 繰上返済の印の位置 ＝ 行の時期、月の境、範囲の端、行が 0、同じ月の 2 つ |
 | `tests/rate-line.test.js` | 金利の線の高さ ＝ 結果の毎月の返済額、印の位置 ＝ 欄の値、きざみと欄の step、保つ間の目盛り、エラーの手前で止まる |
-| `kinri/index.html` / `kinri/app.js` | 金利の今と昔（K245）の画面: 国債金利（10 年・2 年・30 年を押して替える）と物価の前年比を 1 枚の図に重ね、年を 1 つ入れるとその年の値・いま・差を出す。データは `kinri/data/*.json` だけを読む（外の口に送らない）。年を入れた時に出す物は `tests/kinri-app.test.js` |
-| `kinri/guide.html` | 金利の今と昔の使い方・値の取り方・根拠と確認日・よくある質問・ご利用上の注意・更新履歴。出典・規約・確認日は `kinri/data/*.json` の `credit`・`source.license`・`source.terms`・`fetched` から描く |
-| `kinri/series.js` | 金利の今と昔（K245）の計算: 系列を月にそろえる・年の印・図に渡す点・財務省の国債金利の CSV を読む（純粋関数。`tests/kinri.test.js`） |
+| `kinri/index.html` / `kinri/app.js` | 国債金利と物価の推移（K245）の画面: 国債金利（10 年・2 年・30 年を押して替える）と物価の前年比を 1 枚の図に重ね、年を 1 つ入れるとその年の値・いま・差を出す。データは `kinri/data/*.json` だけを読む（外の口に送らない）。年を入れた時に出す物は `tests/kinri-app.test.js` |
+| `kinri/guide.html` | 国債金利と物価の推移の使い方・値の取り方・根拠と確認日・よくある質問・ご利用上の注意・更新履歴。出典・規約・確認日は `kinri/data/*.json` の `credit`・`source.license`・`source.terms`・`fetched` から描く |
+| `kinri/series.js` | 国債金利と物価の推移（K245）の計算: 系列を月にそろえる・年の印・図に渡す点・財務省の国債金利の CSV を読む（純粋関数。`tests/kinri.test.js`） |
 | `kinri/data/jgb.json` / `kinri/data/cpi.json` | 国債金利（10 年・2 年・30 年の月末の値。年限ごとに最初に値の在る月から。配る年限の並びは `tools/kinri-data.js` の `TENORS`）と消費者物価指数（全国・総合の月の値と前年同月比、1970 年 1 月から）の写し。出典・規約の名前・取った日・「加工して作成」を中に持つ。**生成物**（作り直し方は「保守」。`tests/kinri-data.test.js`） |
 | `tools/kinri-data.js` | 上の写しを作る道具（`jgbcm_all.csv` と e-Stat の物価の長期時系列の CSV を 1 回ずつ取る） |
 | `tests/backup.test.js` | 保存内容のファイルへの書き出し・読み込み（`calc.js` の `buildBackup` / `parseBackup`）のテスト |
 
-金利の今と昔の写しの出典（規約の名前は、出どころが名乗る名前のまま）:
+国債金利と物価の推移の写しの出典（規約の名前は、出どころが名乗る名前のまま）:
 
 - 国債金利: 財務省「国債金利情報」（https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm）を加工して作成。公共データ利用規約（第1.0版）（PDL1.0）
 - 物価: 政府統計の総合窓口（e-Stat）総務省統計局「2020年基準消費者物価指数 長期時系列 品目別価格指数 全国 月次 中分類指数（1970年1月～最新月）」（https://www.e-stat.go.jp/）を加工して作成（前年同月比は指数から計算）。政府統計の総合窓口（e-Stat）利用規約（https://www.e-stat.go.jp/terms-of-use）

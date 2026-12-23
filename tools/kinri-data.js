@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ===========================
-// 金利の今と昔（K245）のデータの写しを作る（yorozu-plans Q-805、D612・D627）
+// 国債金利と物価の推移（K245）のデータの写しを作る（yorozu-plans Q-805、D612・D627）
 // 財務省の国債金利（jgbcm_all.csv）と、e-Stat の消費者物価指数の長期時系列（全国・月次の中分類指数、1970 年 1 月から）を 1 回ずつ取り、
 // 国債金利は kinri/series.js の parseMofCsv・toMonthEnd で、配る年限（TENORS: 10 年・2 年・30 年）だけの月末の値に、物価指数は「総合」の列の月の値と前年同月比にして、
 // kinri/data/jgb.json・kinri/data/cpi.json に書く。CSV そのものは保存しない（yorozu-plans Q-840、D659）。
