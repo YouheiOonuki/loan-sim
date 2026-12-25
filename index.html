@@ -175,6 +175,8 @@
         <div class="field" id="kojo-kind-field" hidden>
           <label for="kojo-kind">住宅の種類（控除の年数・借入の上限）</label>
           <select id="kojo-kind"></select>
+          <!-- 選んだ行の字が欄に入りきらない時だけ、全部の字を下に出す -->
+          <p class="hint" id="kojo-kind-full" aria-hidden="true" hidden></p>
         </div>
         <div class="field" id="kojo-house-field" hidden>
           <label for="kojo-house">建物の価格（消費税を除く・万円）</label>
