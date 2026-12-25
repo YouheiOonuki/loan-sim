@@ -6,7 +6,7 @@
     "license": "公共データ利用規約（第1.0版）（PDL1.0）"
   },
   "credit": "財務省「国債金利情報」（https://www.mof.go.jp/jgbs/reference/interest_rate/index.htm）を加工して作成",
-  "fetched": "2026-12-21",
+  "fetched": "2026-12-26",
   "processing": "10年・2年・30年の列だけを取り出し、営業日ごとの値を月末の値に直した（その月で最後に値の在る日の値。年限ごとに最初に値の在る月から並べ、その後の値の無い月は null）",
   "kind": "rate",
   "unit": "%",
