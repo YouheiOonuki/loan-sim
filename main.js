@@ -213,7 +213,20 @@
     $('kojo-house').value = state.kojo.house;
     $('kojo-start-field').hidden = $('kojo-kind-field').hidden = !row;
     $('kojo-house-field').hidden = !row || !row.lateCap;
+    showKind();
   }
+  // 狭い幅で選んだ行の字が切れる時は、欄の下に全部の字を出す
+  function showKind() {
+    var sel = $('kojo-kind'), out = $('kojo-kind-full'), o = sel.options[sel.selectedIndex], css = getComputedStyle(sel);
+    out.hidden = true;
+    if (!o || !sel.clientWidth) return;
+    var ctx = document.createElement('canvas').getContext('2d');
+    ctx.font = css.font;
+    out.textContent = o.text;
+    out.hidden = ctx.measureText(o.text).width <= sel.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  }
+  addEventListener('resize', showKind);
+  $('kojo-kind').closest('details') && $('kojo-kind').closest('details').addEventListener('toggle', showKind);
   $('kojo-year').addEventListener('change', function (e) { state.kojo.year = e.target.value; fillKojo(); schedule(); });
   $('kojo-kind').addEventListener('change', function (e) { state.kojo.kind = e.target.value; fillKojo(); schedule(); });
   $('kojo-house').addEventListener('input', function (e) { state.kojo.house = e.target.value; schedule(); });
