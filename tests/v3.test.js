@@ -71,20 +71,20 @@ test('金利の図の左の余白は、残高の図と同じ。印刷の「返�
 });
 
 // 例のままの値（D2024）。画面の関数を、そのまま取り出して動かす
-const ctx = () => vm.runInNewContext(`${['nextMonth', 'defaults', 'normalize', 'untouched', 'draftOf'].map(fn).join('\n')}\nvar EX = ${main.match(/var EX = (\[[^\]]+\]);/)[1]};\n({ defaults, normalize, untouched, draftOf })`, {});
+const ctx = (D = Date) => vm.runInNewContext(`${['nextMonth', 'defaults', 'normalize', 'untouched', 'draftOf'].map(fn).join('\n')}\nvar EX = ${main.match(/var EX = (\[[^\]]+\]);/)[1]};\n({ defaults, normalize, untouched, draftOf })`, { Date: D });
 const plain = (o) => JSON.parse(JSON.stringify(o));
-test('例の保存: 触っていなければ何も保存しない。1 つ触ると、その値だけを保存し、次に開いた時も残りは例', () => {
+test('例の保存: 触っていなければ何も保存しない。1 つ触ると、その値と返済開始の年月を保存し、次に開いた時も残りは例', () => {
   const p = ctx(), ex = p.untouched(null), s = p.normalize(null);
   assert.deepEqual(Object.keys(ex), ['loan', 'years', 'rate0', 'price', 'down', 'costs']);
   assert.equal(p.draftOf(s, ex, null), null);
   s.rate0 = '1'; delete ex.rate0;   // 例と同じ値を打っても、触った値
   const saved = plain(p.draftOf(s, ex, null));
-  assert.deepEqual(saved, { rate0: '1' });
+  assert.deepEqual(saved, { start: s.start, rate0: '1' });
   const again = p.normalize(saved);
   assert.deepEqual([again.loan, again.years, again.rate0], [3000, 35, '1']);
   assert.deepEqual(Object.keys(p.untouched(saved)), ['loan', 'years', 'price', 'down', 'costs']);
   again.method = 'principal';
-  assert.deepEqual(plain(p.draftOf(again, p.untouched(saved), saved)), { rate0: '1', method: 'principal' });
+  assert.deepEqual(plain(p.draftOf(again, p.untouched(saved), saved)), { start: s.start, rate0: '1', method: 'principal' });
   again.loan = '';
   const blank = plain(p.draftOf(again, {}, saved));
   assert.equal(blank.loan, '', '消した欄は空のまま保存する');
@@ -96,6 +96,24 @@ test('例の保存: 前の形（全部の欄が在る）の保存は、例と同
   assert.deepEqual(plain(p.untouched(old)), {});
   const s = p.normalize(old), out = plain(p.draftOf(s, p.untouched(old), old));
   for (const k of Object.keys(old)) assert.deepEqual(out[k], old[k], k);
+});
+test('例の保存: 返済開始の年月は、初めの値（来月）のままでも保存し、月が替わって開き直しても同じ。start の無い保存は来月で開く', () => {
+  const at = (iso) => ctx(class extends Date { constructor() { super(iso); } });
+  const dec = at('2026-12-26T12:00:00'), jun = at('2027-06-15T12:00:00');
+  const s = dec.normalize(null), ex = dec.untouched(null);
+  assert.equal(s.start, '2027-01');
+  s.loan = '3500'; delete ex.loan;
+  const saved = plain(dec.draftOf(s, ex, null));
+  assert.deepEqual(saved, { loan: '3500', start: '2027-01' });
+  const again = jun.normalize(saved);
+  assert.equal(again.start, '2027-01');
+  assert.deepEqual(plain(jun.draftOf(again, jun.untouched(saved), saved)), saved);
+  // start の無い保存（2026-12 に保存された形）
+  const old = { loan: '3500' }, o = jun.normalize(old);
+  assert.deepEqual([o.loan, o.start], ['3500', '2027-07']);
+  assert.deepEqual(plain(jun.draftOf(o, jun.untouched(old), old)), { loan: '3500', start: '2027-07' });
+  // 全部消した後（保存は空）は、触っていない人と同じ
+  assert.equal(jun.draftOf(jun.normalize({}), jun.untouched({}), {}), null);
 });
 test('例の印: 共有の URL から開いた値は例ではなく、共有には全部の欄を入れる。つまみ・図の印・欄のどれで動かしても印が消える', () => {
   assert.match(main, /var ex = shared \? \{\} : untouched\(savedDraft\);/);

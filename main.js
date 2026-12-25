@@ -87,13 +87,16 @@
     EX.forEach(function (k) { if (!raw || raw[k] === undefined || raw[k] === null) o[k] = true; });
     return o;
   }
-  // 端末に保存する形: 例のままの欄と、保存に無くて初めの値のままの欄を除く。何も無ければ null
+  // 端末に保存する形: 例のままの欄と、保存に無くて初めの値のままの欄を除く。何も無ければ null。
+  // 返済開始の年月は、初めの値（来月）が開いた月で替わるので、何か保存する時はいつも入れる
   function draftOf(state, ex, saved) {
     var d = normalize({}), now = normalize(state), o = {};
     Object.keys(state).forEach(function (k) {
       if (!ex[k] && (EX.indexOf(k) >= 0 || (saved && saved[k] !== undefined) || JSON.stringify(now[k]) !== JSON.stringify(d[k]))) o[k] = state[k];
     });
-    return Object.keys(o).length ? o : null;
+    if (!Object.keys(o).length) return null;
+    o.start = state.start;
+    return o;
   }
 
   var shared = fromShareHash(location.hash), fromShare = !!shared;
